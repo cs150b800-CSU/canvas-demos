@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip: Predict, Then Run</title>
+<meta name="claude:search" content="A small interactive panel for an intro Python course page. A round green helper character types out one short print line at a time and asks students to guess what shows on screen, then runs both and explains each answer, right or wrong. Built to be embedded in a learning management system page with an iframe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly guide inviting one small try, never a quiz.
+   IDEA: predict one line at a time, then run and hear why for every line.
+   PICTURE: Pip at the left with a bubble; a dark code box that types line 1, then grows and types line 2; screen-output chips; Run; per-line answers.
+   COLOUR and TYPE: light card, pine green Pip, gold accents, dark code panel; Fraunces, Atkinson Hyperlegible, JetBrains Mono. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#18231f;--muted:#4f5e58;--line:#dfe6e1;--card:#fbfaf3;--gold:#f2c14e;--focus:#0b6bcb;--code:#14211d;--codeink:#e8f0ec}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding:2px}
+.card{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 14px;padding:14px 16px 0;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.pipbox{position:relative;grid-row:1/3;align-self:end;height:84px}
+.pip{all:unset;position:absolute;left:0;bottom:0;width:94px;height:76px;cursor:pointer;transform:translateY(105%);transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+.card.up .pip{transform:translateY(4px)}
+.pip:hover{transform:translateY(0)}
+.pip.hop{animation:hop .5s ease}
+@keyframes hop{0%,100%{transform:translateY(4px)}40%{transform:translateY(-8px)}}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.bubble{position:relative;padding:8px 14px 9px;border-radius:14px;border:2px solid var(--pine2);background:#fff;box-shadow:0 6px 16px rgba(15,74,60,.1);align-self:start}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:16px;width:14px;height:14px;background:#fff;border-left:2px solid var(--pine2);border-bottom:2px solid var(--pine2);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:15px;color:var(--pine2)}
+.say{margin:2px 0 0;font-weight:700}
+.lab{grid-column:2;margin-bottom:14px}
+.editor{background:var(--code);color:var(--codeink);border-radius:12px;padding:6px 12px}
+.row{display:grid;gap:8px;padding:10px 0}
+.row+.row{border-top:1px solid #2c3d37}
+.row.closed{display:none}
+.row.grow{animation:grow .45s ease}
+@keyframes grow{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:16px;min-height:24px;display:block;white-space:pre}
+.ln{color:#7f9a90;margin-right:10px;user-select:none}
+.kw{color:#f2c14e}.str{color:#9fe0b5}.num{color:#9cc7ff}
+.caret{display:inline-block;width:9px;height:18px;background:#e8f0ec;vertical-align:-3px;margin-left:1px;animation:cb 1s steps(1) infinite}
+@keyframes cb{50%{opacity:0}}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+fieldset[hidden]{display:none}
+legend{float:left;font-size:13px;color:#b9cbc3;margin-right:4px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:8px;border:2px solid #3c5149;background:#000;color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;cursor:pointer;white-space:pre}
+.chip input:checked+span{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.chip input:focus-visible+span{outline:3px solid #7cc4ff;outline-offset:2px}
+.chip input:disabled+span{cursor:default;opacity:.7}
+.chip input:disabled:checked+span{opacity:1}
+.res{display:none;gap:6px}
+.ran .res{display:grid}
+.shows{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;color:#cfe0d8}
+.scr{font-family:"JetBrains Mono",ui-monospace,monospace;background:#000;color:#fff;padding:2px 10px;border-radius:6px;white-space:pre;border:1px solid #3c5149}
+.mark{font-weight:700;font-size:13px;padding:2px 9px;border-radius:999px}
+.mark.ok{background:#d9f2e2;color:#145c37}
+.mark.miss{background:#fbecc4;color:#6b4a00}
+.why{margin:0;font-size:14px;line-height:1.45;color:#e8f0ec;background:#1c2d27;border-left:3px solid var(--gold);padding:7px 10px;border-radius:0 8px 8px 0}
+.why b{color:#fff}
+.bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+button.b{min-height:42px;min-width:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:2px solid #cfd9d3;background:#fff;color:var(--ink)}
+button.b.main{background:var(--pine2);border-color:var(--pine2);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button.b:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){
+  .card{grid-template-columns:64px minmax(0,1fr);padding:10px 10px 0;gap:8px 10px}
+  .pip{width:62px;height:50px}.pipbox{height:56px;grid-row:1}
+  .lab{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){
+  .pip{transition:opacity .3s;transform:translateY(4px);opacity:0}.card.up .pip{opacity:1}
+  .pip.hop,.row.grow,.caret{animation:none}.lid,.ant{animation:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="pipbox">
+    <button class="pip" id="pip" aria-label="Pip. Start over">
+      <svg viewBox="0 0 120 96" aria-hidden="true">
+        <g class="ant"><path d="M60 22 Q58 10 64 4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+          <path fill="#f2c14e" d="M65 -4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+        <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 36 60 32 Q40 40 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+        <path d="M52 74 Q60 81 68 74" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="33" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+        <rect x="2" y="86" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+        <rect x="92" y="86" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+  <section class="bubble" aria-live="polite">
+    <div class="who">Pip</div>
+    <p class="say" id="say">Watch the code, then guess what shows on screen.</p>
+  </section>
+  <div class="lab">
+    <div class="editor" id="editor">
+      <div class="row" id="r1">
+        <code id="c1" aria-label="Line 1: print(3 + 4)"></code>
+        <fieldset id="f1" hidden><legend>On screen:</legend></fieldset>
+        <div class="res"><div class="shows"><span>Python shows</span><span class="scr">7</span><span class="mark" id="m1"></span></div><p class="why" id="w1"></p></div>
+      </div>
+      <div class="row closed" id="r2">
+        <code id="c2" aria-label='Line 2: print("3 + 4")'></code>
+        <fieldset id="f2" hidden><legend>On screen:</legend></fieldset>
+        <div class="res"><div class="shows"><span>Python shows</span><span class="scr">3 + 4</span><span class="mark" id="m2"></span></div><p class="why" id="w2"></p></div>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="b main" id="run" hidden>Run it</button>
+      <button class="b" id="again" hidden>Try again</button>
+      <span class="hint" id="hint"></span>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const card=$('card'),editor=$('editor'),run=$('run'),again=$('again'),hint=$('hint'),say=$('say'),pip=$('pip');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CHOICES=['7','3 + 4','34'];
+const LINES=[
+ {n:1,plain:'print(3 + 4)',html:'<span class="kw">print</span>(<span class="num">3</span> + <span class="num">4</span>)',ans:'7',
+  why:{'7':'<b>Right!</b> No quotes, so 3 and 4 are numbers. Python adds them first, then prints 7.',
+       '3 + 4':'Without quotes, 3 + 4 is math, not text. Python adds the numbers first, so it prints <b>7</b>.',
+       '34':'34 is what you get when you stick two pieces of text together. These are numbers with no quotes, so + adds them and Python prints <b>7</b>.'}},
+ {n:2,plain:'print("3 + 4")',html:'<span class="kw">print</span>(<span class="str">"3 + 4"</span>)',ans:'3 + 4',
+  why:{'3 + 4':'<b>Right!</b> The quotes make it text, so Python prints the characters exactly as written, spaces and all. The quote marks themselves don’t show.',
+       '7':'The quotes turn it into text, so Python doesn’t do the math. It prints the characters <b>3 + 4</b> just as written, without the quote marks.',
+       '34':'Everything inside the quotes prints as is, including the + and the spaces, so you see <b>3 + 4</b>. The quote marks don’t show.'}}
+];
+// build chips
+LINES.forEach(L=>{const f=$('f'+L.n);CHOICES.forEach(c=>{const lab=document.createElement('label');lab.className='chip';lab.innerHTML=`<input type="radio" name="g${L.n}" value="${c}"><span>${c}</span>`;f.appendChild(lab)})});
+const radios=[...document.querySelectorAll('input[type=radio]')];
+const pick=n=>{const r=document.querySelector(`input[name=g${n}]:checked`);return r?r.value:null};
+let timer=null,gen=0;
+function lnHTML(n){return `<span class="ln">${n}</span>`}
+function type(L,done){
+  const c=$('c'+L.n),my=++gen;
+  if(reduce){c.innerHTML=lnHTML(L.n)+L.html;done();return}
+  let i=0;
+  const step=()=>{if(my!==gen)return;i++;c.innerHTML=lnHTML(L.n)+escape(L.plain.slice(0,i))+'<span class="caret"></span>';
+    if(i<L.plain.length)timer=setTimeout(step,i===6?220:85);else timer=setTimeout(()=>{if(my!==gen)return;c.innerHTML=lnHTML(L.n)+L.html;done()},350)};
+  c.innerHTML=lnHTML(L.n)+'<span class="caret"></span>';timer=setTimeout(step,500);
+}
+function escape(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function openChips(n){$('f'+n).hidden=false;size()}
+function start(){
+  clearTimeout(timer);gen++;
+  radios.forEach(r=>{r.checked=false;r.disabled=false});
+  editor.classList.remove('ran');$('f1').hidden=true;$('f2').hidden=true;
+  $('r2').classList.add('closed');$('r2').classList.remove('grow');$('c1').innerHTML='';$('c2').innerHTML='';
+  run.hidden=true;again.hidden=true;hint.textContent='';
+  say.textContent='Watch the code, then guess what shows on screen.';
+  type(LINES[0],()=>{openChips(1);say.textContent='What will line 1 show on screen?'});
+}
+let line2Started=false;
+document.addEventListener('change',e=>{
+  if(e.target.name==='g1'&&$('r2').classList.contains('closed')){
+    const r2=$('r2');r2.classList.remove('closed');if(!reduce)r2.classList.add('grow');
+    say.textContent='Got it. Here comes line 2.';size();
+    type(LINES[1],()=>{openChips(2);say.textContent='Now line 2. Watch the quotes. What shows on screen?'});
+  }
+  if(pick(1)&&pick(2)&&run.hidden&&!editor.classList.contains('ran')){
+    run.hidden=false;hint.textContent='You can still change a guess.';say.textContent='Both guesses in. Run it and see!';size();
+  }
+});
+function hop(){pip.classList.remove('hop');void pip.offsetWidth;pip.classList.add('hop')}
+run.addEventListener('click',()=>{
+  let right=0;
+  LINES.forEach(L=>{const g=pick(L.n),ok=g===L.ans;if(ok)right++;
+    const m=$('m'+L.n);m.textContent=ok?'You called it':'Surprise!';m.className='mark '+(ok?'ok':'miss');
+    $('w'+L.n).innerHTML=L.why[g]});
+  editor.classList.add('ran');radios.forEach(r=>r.disabled=true);
+  run.hidden=true;again.hidden=false;hint.textContent='';
+  say.textContent=right===2?'You called both! Predict, then run is the whole habit this week.':right===1?'One surprise. Surprises are where the learning is.':'Python surprised you twice. Great, that’s where the learning is!';
+  hop();again.focus();size();
+});
+again.addEventListener('click',()=>{start();$('pip').focus()});
+pip.addEventListener('click',()=>{start();hop()});
+let shown=false;
+function show(){if(shown)return;shown=true;setTimeout(()=>card.classList.add('up'),150);start()}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){show();io.disconnect()}},{threshold:.4});io.observe(card);setTimeout(show,5000)}else show();
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(document.documentElement.scrollHeight)}),'*')}catch(e){}}
+new ResizeObserver(size).observe(document.body);
+}
+</script>
+</body>
+</html>
