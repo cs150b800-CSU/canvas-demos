@@ -21,7 +21,7 @@ main{display:block;padding:2px 2px 4px}
 body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
 .hint{margin:0 0 8px;font-size:14px;color:var(--muted)}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.day{all:unset;box-sizing:border-box;position:relative;display:block;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:5px solid var(--pine);border-radius:8px;padding:10px 12px 12px;transition:transform .15s,box-shadow .15s,background .15s}
+.day{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:5px solid var(--pine);border-radius:8px;padding:10px 12px 12px;transition:transform .15s,box-shadow .15s,background .15s}
 .day.wed{border-top-color:var(--orange);background:var(--orangebg)}
 .day:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(30,77,43,.12)}
 .day:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -34,7 +34,9 @@ body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,
 .dtitle{display:block;margin-top:2px;font-weight:700;font-size:15px;color:var(--pine)}
 .day.wed .dtitle{color:#8a4500}
 .today{margin-left:auto;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:#3b2a00;border-radius:999px;padding:1px 7px}
-.more{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.dline{display:block;margin-top:6px;font-size:15px;line-height:1.45}
+.more{display:block;margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
+.panel[hidden]{display:none}
 .day[aria-expanded="true"] .more{color:var(--pine);font-weight:700}
 .panel{position:relative;margin-top:14px;border:2px solid var(--pine);border-radius:10px;background:#fff;padding:16px 18px 18px;min-height:140px}
 .panel.wed{border-color:var(--orange)}
@@ -64,9 +66,9 @@ body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,
 </head>
 <body>
 <main id="root">
-<p class="hint" id="hint">Click a day to see what it means for you.</p>
+<p class="hint" id="hint">Click any day for more about what it means for you.</p>
 <div class="strip" id="strip" role="group" aria-labelledby="hint"></div>
-<section class="panel" id="panel" aria-live="polite">
+<section class="panel" id="panel" hidden>
   <div class="content" id="content"></div>
   <div class="pipline">
     <p class="say" id="say"></p>
@@ -90,16 +92,16 @@ body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,
 <script>
 {
 const days=[
- {id:'mon',name:'Monday',emoji:'📚',time:'',title:'The module opens',
+ {id:'mon',name:'Monday',emoji:'📚',time:'',title:'The module opens',line:'Start the readings (the videos are extra support, if you want them).',
   html:'<h3>Monday: your week starts.</h3><p>The new module opens today, and all the readings are in zyBooks, our online textbook. Nothing is due today.</p><p class="try"><strong>Try this:</strong> put 20 minutes of reading on your calendar each day, and guard that time like a class. Short sessions spread across the week help ideas stick far better than one long session. Learning scientists call this spacing.</p><p>If a reading doesn’t click, the videos explain the same ideas another way.</p>',
   pip:'Twenty minutes today beats two hours on Sunday.'},
- {id:'wed',name:'Wednesday',emoji:'🔒',time:'11:59 PM',title:'Closing night',
+ {id:'wed',name:'Wednesday',emoji:'🔒',time:'11:59 PM',title:'Closing night',line:'Submit this week\u2019s gate, in weeks that have one. Last week\u2019s available-until windows close tonight too.',
   html:'<h3>Wednesday, 11:59 PM Mountain Time: closing night.</h3><p>Two things close tonight.</p><ul><li><strong>This week’s gate,</strong> in weeks that have one. A gate checks that you know what your code should do before you write it, and it has no late window.</li><li><strong>Last week’s late window.</strong> Anything from last week that’s still open closes now, because the answer keys post tomorrow.</li></ul><p class="try"><strong>Try this:</strong> before you start a program, write one plain sentence about what it should do. Putting an idea into your own words before you use it is another proven way to learn.</p>',
   pip:'Know where you’re going before you start typing.'},
- {id:'thu',name:'Thursday',emoji:'📬',time:'',title:'Release day',
+ {id:'thu',name:'Thursday',emoji:'📬',time:'',title:'Release day',line:'New videos, this week\u2019s \u201cThe AI Said,\u201d and last week\u2019s answer keys.',
   html:'<h3>Thursday: release day.</h3><p>Three things appear today:</p><ul><li><strong>New videos</strong> for this week’s ideas.</li><li><strong>This week’s “The AI Said,”</strong> due Sunday. You get a short program an AI wrote for a real request, and your job is to check whether it really works. Spoiler: it usually has a hidden problem.</li><li><strong>Last week’s answer keys,</strong> so you can see how the problems were solved.</li></ul>',
   pip:'Mistakes are just answers you haven’t learned from yet.'},
- {id:'sun',name:'Sunday',emoji:'✅',time:'11:59 PM',title:'Main work due',
+ {id:'sun',name:'Sunday',emoji:'✅',time:'11:59 PM',title:'Main work due',line:'The assignment, \u201cThe AI Said,\u201d the knowledge check, your discussion reply, and zyBooks.',
   html:'<h3>Sunday, 11:59 PM Mountain Time: main work due.</h3><p>This week’s five pieces are due tonight:</p><ul><li>The assignment</li><li>“The AI Said”</li><li>The knowledge check</li><li>Your discussion reply</li><li>zyBooks</li></ul><p><strong>If the week got away from you:</strong> most of these stay open until Wednesday night and still count as on time. Use that window for emergencies, not as your plan.</p>',
   pip:'Sunday goes smoothly when you gave a little each day on Monday through Saturday.'}];
 const strip=document.getElementById('strip'),panel=document.getElementById('panel'),content=document.getElementById('content'),say=document.getElementById('say');
@@ -111,17 +113,21 @@ try{const wd=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:
 const btns=days.map((d,k)=>{
   const b=document.createElement('button');b.className='day'+(d.id==='wed'?' wed':'');b.id='btn-'+d.id;
   b.setAttribute('aria-controls','panel');b.setAttribute('aria-expanded','false');
-  b.innerHTML=`<span class="dname"><span aria-hidden="true">${d.emoji}</span>${d.name}${d.isToday?'<span class="today">Today</span>':''}</span>${d.time?`<span class="dtime">${d.time}</span>`:''}<span class="dtitle">${d.title}</span><span class="more" aria-hidden="true">${k===todayIdx?'Open':'Tap to open'}</span>`;
-  b.addEventListener('click',()=>open(k,true));
+  b.innerHTML=`<span class="dname"><span aria-hidden="true">${d.emoji}</span>${d.name}${d.isToday?'<span class="today">Today</span>':''}</span>${d.time?`<span class="dtime">${d.time}</span>`:''}<span class="dtitle">${d.title}</span><span class="dline">${d.line}</span><span class="more" aria-hidden="true">More about ${d.name} \u25be</span>`;
+  b.addEventListener('click',()=>{if(cur===k)close();else open(k,true)});
   b.addEventListener('keydown',e=>{
     const n={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
-    if(n){e.preventDefault();const t=(k+n+days.length)%days.length;btns[t].focus();open(t,true)}
-    if(e.key==='Home'){e.preventDefault();btns[0].focus();open(0,true)}
-    if(e.key==='End'){e.preventDefault();btns[days.length-1].focus();open(days.length-1,true)}});
+    if(n){e.preventDefault();const t=(k+n+days.length)%days.length;btns[t].focus();if(cur>=0)open(t,true)}
+    if(e.key==='Home'){e.preventDefault();btns[0].focus();if(cur>=0)open(0,true)}
+    if(e.key==='End'){e.preventDefault();btns[days.length-1].focus();if(cur>=0)open(days.length-1,true)}
+    if(e.key==='Escape'&&cur>=0){e.preventDefault();close()}});
   strip.appendChild(b);return b});
+let cur=-1;
+function label(i,on){btns[i].querySelector('.more').textContent=(on?'Close ':'More about ')+(on?'':days[i].name+' ')+(on?'\u25b4':'\u25be')}
+function close(){if(cur<0)return;btns[cur].setAttribute('aria-expanded','false');label(cur,false);cur=-1;panel.hidden=true;resize()}
 function open(k,user){
-  const d=days[k];
-  btns.forEach((b,i)=>{b.setAttribute('aria-expanded',i===k?'true':'false');b.querySelector('.more').textContent=i===k?'Open':'Tap to open'});
+  const d=days[k];cur=k;panel.hidden=false;
+  btns.forEach((b,i)=>{b.setAttribute('aria-expanded',i===k?'true':'false');label(i,i===k)});
   panel.classList.toggle('wed',d.id==='wed');panel.setAttribute('aria-labelledby','btn-'+d.id);
   content.innerHTML=d.html;content.style.animation='none';void content.offsetWidth;content.style.animation='';
   say.textContent='Pip: “'+d.pip+'”';
@@ -133,7 +139,7 @@ const root=document.getElementById('root');let lastH=0;
 function resize(){const h=Math.ceil(root.getBoundingClientRect().height)+6;if(Math.abs(h-lastH)<3)return;lastH=h;
   try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:h}),'*')}catch(e){}}
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(root);else window.addEventListener('resize',resize);
-open(todayIdx,false);
+resize();
 }
 </script>
 </body>
