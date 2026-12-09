@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your week in CS 150B</title>
+<meta name="claude:search" content="An interactive week strip for an intro Python course page: four day cards (Monday, Wednesday, Thursday, Sunday). Clicking a day unfolds a card underneath explaining what that day means, with a study tip and a small round green helper character, Pip, in the corner saying one line. Built to be embedded in a learning management system page with an iframe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm upperclassman explaining the week to someone who has never coded.
+   IDEA: the page's own week strip, but each day opens to say what it really means.
+   PICTURE: four day cards like the page's; the chosen card links down into one open panel; little Pip in the panel's corner.
+   COLOUR and TYPE: the page's pine (#1e4d2b) and burnt orange for Wednesday, white cards, grey-green borders; Lato like Canvas.
+   LAYOUT: strip of four buttons (2x2 on phones), one panel below, one day open at a time. */
+:root{color-scheme:light;--pine:#1e4d2b;--pip:#16614f;--orange:#b35900;--orangebg:#fdf0e3;--ink:#2d3b45;--muted:#4a5a50;--line:#c9d6cc;--gold:#f2c14e;--focus:#0b6bcb;--soft:#f4f8f5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+.hint{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.day{all:unset;box-sizing:border-box;position:relative;display:block;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:5px solid var(--pine);border-radius:8px;padding:10px 12px 12px;transition:transform .15s,box-shadow .15s,background .15s}
+.day.wed{border-top-color:var(--orange);background:var(--orangebg)}
+.day:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(30,77,43,.12)}
+.day:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.day[aria-expanded="true"]{box-shadow:0 0 0 2px var(--pine) inset;background:var(--soft)}
+.day.wed[aria-expanded="true"]{box-shadow:0 0 0 2px var(--orange) inset;background:var(--orangebg)}
+.day[aria-expanded="true"]::after{content:"";position:absolute;left:50%;bottom:-17px;width:16px;height:16px;margin-left:-8px;background:#fff;border-left:2px solid var(--pine);border-top:2px solid var(--pine);transform:rotate(45deg);z-index:2}
+.day.wed[aria-expanded="true"]::after{border-color:var(--orange)}
+.dname{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px}
+.dtime{display:block;font-size:14px;color:var(--muted)}
+.dtitle{display:block;margin-top:2px;font-weight:700;font-size:15px;color:var(--pine)}
+.day.wed .dtitle{color:#8a4500}
+.today{margin-left:auto;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:#3b2a00;border-radius:999px;padding:1px 7px}
+.more{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.day[aria-expanded="true"] .more{color:var(--pine);font-weight:700}
+.panel{position:relative;margin-top:14px;border:2px solid var(--pine);border-radius:10px;background:#fff;padding:16px 18px 18px;min-height:140px}
+.panel.wed{border-color:var(--orange)}
+.panel h3{margin:0 0 6px;font-size:19px;line-height:1.3;color:var(--pine)}
+.panel.wed h3{color:#8a4500}
+.panel p{margin:0 0 8px}
+.panel ul{margin:0 0 8px;padding-left:20px}
+.panel li{margin:0 0 4px}
+.try{background:var(--soft);border-left:4px solid var(--gold);border-radius:4px;padding:8px 12px;margin:4px 0 8px}
+.pipline{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;margin-top:6px}
+.say{position:relative;max-width:360px;background:#fff;border:2px solid var(--pip);border-radius:14px;padding:7px 12px;font-weight:700;color:var(--pip);font-size:15px;margin-bottom:22px}
+.say::after{content:"";position:absolute;right:-9px;bottom:12px;width:12px;height:12px;background:#fff;border-right:2px solid var(--pip);border-top:2px solid var(--pip);transform:rotate(45deg)}
+.pip{width:62px;height:50px;flex:none;transform:translateY(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.panel.swap .pip{transform:translateY(14px)}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.content{animation:open .28s ease-out}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:560px){
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel{padding:14px 14px 16px}
+  .say{font-size:14px}}
+@media (prefers-reduced-motion:reduce){
+  .day,.pip{transition:none}.day:hover{transform:none}.content{animation:none}.lid{animation:none}.panel.swap .pip{transform:none}}
+</style>
+</head>
+<body>
+<p class="hint" id="hint">Click a day to see what it means for you. All times are Mountain Time.</p>
+<div class="strip" id="strip" role="group" aria-labelledby="hint"></div>
+<section class="panel" id="panel" aria-live="polite">
+  <div class="content" id="content"></div>
+  <div class="pipline">
+    <p class="say" id="say"></p>
+    <div class="pip" aria-hidden="true">
+      <svg viewBox="0 0 120 96">
+        <path d="M60 22 Q58 10 64 4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+        <path fill="#f2c14e" d="M65 -4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+        <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 36 60 32 Q40 40 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+        <path d="M52 74 Q60 81 68 74" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="33" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+<script>
+{
+const days=[
+ {id:'mon',name:'Monday',emoji:'📚',time:'',title:'The module opens',
+  html:'<h3>Monday: your week starts.</h3><p>The new module opens today, and all the readings are in zyBooks, our online textbook. Nothing is due today.</p><p class="try"><strong>Try this:</strong> put 20 minutes of reading on your calendar each day, and guard that time like a class. Short sessions spread across the week help ideas stick far better than one long session. Learning scientists call this spacing.</p><p>If a reading doesn’t click, the videos explain the same ideas another way.</p>',
+  pip:'Twenty minutes today beats two hours on Sunday.'},
+ {id:'wed',name:'Wednesday',emoji:'🔒',time:'11:59 PM',title:'Closing night',
+  html:'<h3>Wednesday, 11:59 PM Mountain Time: closing night.</h3><p>Two things close tonight.</p><ul><li><strong>This week’s gate,</strong> in weeks that have one. A gate checks that you know what your code should do before you write it, and it has no late window.</li><li><strong>Last week’s late window.</strong> Anything from last week that’s still open closes now, because the answer keys post tomorrow.</li></ul><p class="try"><strong>Try this:</strong> before you start a program, write one plain sentence about what it should do. Putting an idea into your own words before you use it is another proven way to learn.</p>',
+  pip:'Know where you’re going before you start typing.'},
+ {id:'thu',name:'Thursday',emoji:'📬',time:'',title:'Release day',
+  html:'<h3>Thursday: release day.</h3><p>Three things appear today:</p><ul><li><strong>New videos</strong> for this week’s ideas.</li><li><strong>This week’s “The AI Said,”</strong> due Sunday. You get a short program an AI wrote for a real request, and your job is to check whether it really works. Spoiler: it usually has a hidden problem.</li><li><strong>Last week’s answer keys,</strong> so you can see how the problems were solved.</li></ul>',
+  pip:'Mistakes are just answers you haven’t learned from yet.'},
+ {id:'sun',name:'Sunday',emoji:'✅',time:'11:59 PM',title:'Main work due',
+  html:'<h3>Sunday, 11:59 PM Mountain Time: main work due.</h3><p>This week’s five pieces are due tonight:</p><ul><li>The assignment</li><li>“The AI Said”</li><li>The knowledge check</li><li>Your discussion reply</li><li>zyBooks</li></ul><p><strong>If the week got away from you:</strong> most of these stay open until Wednesday night and still count as on time. Use that window for emergencies, not as your plan.</p>',
+  pip:'Sunday goes smoothly when you gave a little each day on Monday through Saturday.'}];
+const strip=document.getElementById('strip'),panel=document.getElementById('panel'),content=document.getElementById('content'),say=document.getElementById('say');
+// Which card is "today" in Mountain Time: Mon/Tue -> Monday, Wed -> Wednesday, Thu -> Thursday, Fri/Sat/Sun -> Sunday
+let todayIdx=0;
+try{const wd=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'short'}).format(new Date());
+  todayIdx={Mon:0,Tue:0,Wed:1,Thu:2,Fri:3,Sat:3,Sun:3}[wd]??0;
+  if(wd==='Mon'||wd==='Wed'||wd==='Thu'||wd==='Sun') days[todayIdx].isToday=true;}catch(e){}
+const btns=days.map((d,k)=>{
+  const b=document.createElement('button');b.className='day'+(d.id==='wed'?' wed':'');b.id='btn-'+d.id;
+  b.setAttribute('aria-controls','panel');b.setAttribute('aria-expanded','false');
+  b.innerHTML=`<span class="dname"><span aria-hidden="true">${d.emoji}</span>${d.name}${d.isToday?'<span class="today">Today</span>':''}</span>${d.time?`<span class="dtime">${d.time}</span>`:''}<span class="dtitle">${d.title}</span><span class="more" aria-hidden="true">${k===todayIdx?'Open':'Tap to open'}</span>`;
+  b.addEventListener('click',()=>open(k,true));
+  b.addEventListener('keydown',e=>{
+    const n={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    if(n){e.preventDefault();const t=(k+n+days.length)%days.length;btns[t].focus();open(t,true)}
+    if(e.key==='Home'){e.preventDefault();btns[0].focus();open(0,true)}
+    if(e.key==='End'){e.preventDefault();btns[days.length-1].focus();open(days.length-1,true)}});
+  strip.appendChild(b);return b});
+function open(k,user){
+  const d=days[k];
+  btns.forEach((b,i)=>{b.setAttribute('aria-expanded',i===k?'true':'false');b.querySelector('.more').textContent=i===k?'Open':'Tap to open'});
+  panel.classList.toggle('wed',d.id==='wed');panel.setAttribute('aria-labelledby','btn-'+d.id);
+  content.innerHTML=d.html;content.style.animation='none';void content.offsetWidth;content.style.animation='';
+  say.textContent='Pip: “'+d.pip+'”';
+  if(user){panel.classList.add('swap');setTimeout(()=>panel.classList.remove('swap'),60)}
+  resize();
+}
+function resize(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(document.documentElement.scrollHeight)+4}),'*')}catch(e){}}
+window.addEventListener('resize',resize);
+open(todayIdx,false);
+}
+</script>
+</body>
+</html>
