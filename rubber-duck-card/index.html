@@ -97,6 +97,8 @@ function step(){i=(i+1)%lines.length;show();}
 document.getElementById('next').addEventListener('click',step);
 document.getElementById('pip').addEventListener('click',step);
 show();
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(document.body.getBoundingClientRect().height)+2}),'*')}catch(e){}}
+if('ResizeObserver' in window)new ResizeObserver(size).observe(document.body);size();
 </script>
 </body>
 </html>
