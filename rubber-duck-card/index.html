@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck on a fix? Rubber duck it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Sits in Assignment 1b right after "Part 2b: Fix both", before "A finished fix".
+   Matches the page's callout boxes: thin #c9d6cc border, 8px corners, Lato like Canvas. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#2d3b45;--line:#c9d6cc;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{font:16px/1.5 Lato,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink)}
+.card{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 18px;border:1px solid var(--line);border-radius:8px;padding:12px 16px 0 10px;background:#fff;overflow:hidden}
+.text{grid-column:2;grid-row:1;padding-bottom:12px}
+h3{margin:0 0 4px;font-size:17px;color:var(--pine2)}
+p{margin:0 0 8px}
+p:last-child{margin-bottom:0}
+.duckside{grid-column:1;grid-row:1;position:relative;align-self:stretch;min-height:208px}
+.bubble{position:absolute;left:4px;right:0;top:0;padding:8px 10px;border:2px solid var(--pine2);border-radius:12px;background:#fff;font-size:14px;line-height:1.35;min-height:62px}
+.bubble:after{content:"";position:absolute;left:58px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid var(--pine2);border-bottom:2px solid var(--pine2);transform:rotate(45deg)}
+.pip{position:absolute;left:22px;bottom:-4px;width:120px;height:96px;cursor:pointer;border:0;padding:0;background:none}
+.pip svg{width:120px;height:96px;display:block;overflow:visible}
+.pip:focus-visible,.next:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.next{margin-top:6px;font:700 13px/1 Lato,sans-serif;color:var(--pine2);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+svg{overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.tuft{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){.card{grid-template-columns:minmax(0,1fr);padding:12px 14px 0}.text,.duckside{grid-column:1}.duckside{grid-row:2;min-height:200px}.bubble{right:auto;max-width:260px}}
+@media (prefers-reduced-motion:reduce){.lid,.tuft{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="duck-face" viewBox="0 0 120 96" overflow="visible">
+      <!-- tuft that curls up into a stalk, with old Pip's star on top in green; the whole thing sways like the antenna did -->
+      <g class="tuft">
+        <path d="M63 12 Q61 0 67 -6" fill="none" stroke="#e9b524" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 20 Q55 9 61 5 Q68 2 69 9 Q66 6 63 9 Q61 13 64 19Z" fill="#e9b524"/>
+        <path d="M68 -16l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6z" fill="#16614f"/>
+        <path d="M68 -12.2l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#7fd1a8"/>
+      </g>
+      <!-- chest -->
+      <path d="M6 96 Q8 70 60 68 Q112 70 114 96Z" fill="#f2c637"/>
+      <!-- head -->
+      <circle cx="60" cy="46" r="30" fill="#f9d548"/>
+      <path d="M34 60 Q28 34 50 20 Q36 34 42 64Z" fill="#e9b524" opacity=".55"/>
+      <ellipse cx="74" cy="26" rx="8" ry="4" fill="#fff6c2" opacity=".8" transform="rotate(20 74 26)"/>
+      <!-- eyes -->
+      <ellipse cx="47" cy="42" rx="9" ry="11" fill="#fff"/><ellipse cx="73" cy="42" rx="9" ry="11" fill="#fff"/>
+      <circle cx="49" cy="44" r="5" fill="#10201b"/><circle cx="75" cy="44" r="5" fill="#10201b"/>
+      <circle cx="51" cy="41.5" r="1.7" fill="#fff"/><circle cx="77" cy="41.5" r="1.7" fill="#fff"/>
+      <ellipse class="lid" cx="47" cy="42" rx="9.5" ry="11.5" fill="#f9d548"/><ellipse class="lid" cx="73" cy="42" rx="9.5" ry="11.5" fill="#f9d548"/>
+      <!-- bill, smiling -->
+      <path d="M42 58 Q60 50 78 58 Q80 69 60 71 Q40 69 42 58Z" fill="#f08a24"/>
+      <path d="M44 61 Q60 68 76 61" fill="none" stroke="#c45f12" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="54" cy="56" rx="5" ry="1.8" fill="#ffb366" opacity=".8"/>
+      <!-- cheeks -->
+      <ellipse cx="34" cy="58" rx="5.5" ry="3.2" fill="#f28b6b" opacity=".45"/><ellipse cx="86" cy="58" rx="5.5" ry="3.2" fill="#f28b6b" opacity=".45"/>
+    </symbol>
+    <!-- wings resting on the edge, in place of Pip's hands -->
+    <symbol id="duck-wings" viewBox="0 0 120 96">
+      <path d="M2 92 Q6 80 22 82 Q32 84 30 94 Q16 100 2 92Z" fill="#f9d548" stroke="#d9a21a" stroke-width="2"/>
+      <path d="M118 92 Q114 80 98 82 Q88 84 90 94 Q104 100 118 92Z" fill="#f9d548" stroke="#d9a21a" stroke-width="2"/>
+    </symbol>
+</defs></svg>
+<section class="card" aria-labelledby="t">
+  <div class="text">
+    <h3 id="t">🦆 Stuck on a fix? Rubber duck it.</h3>
+    <p>Programmers keep a rubber duck on the desk for moments like this. Explain your program to it out loud, one line at a time: what the programmer meant each line to do, and what it actually does. When the two stop matching, you've found your bug.</p>
+    <p>Pip is your rubber duck here. Click him for the questions a good duck asks.</p>
+    <p><b>A classmate can be your rubber duck too.</b> Talk them through your program. They just listen and ask "what happens next?" They don't suggest the fix, so it stays your own work.</p>
+  </div>
+  <div class="duckside">
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="next" id="next" type="button">Next question</button></div>
+    <button class="pip" id="pip" type="button" aria-label="Pip, your rubber duck. Click for his next question.">
+      <svg viewBox="0 0 120 96" aria-hidden="true"><use href="#duck-face"/><use href="#duck-wings"/></svg>
+    </button>
+  </div>
+</section>
+<script>
+const lines=[
+  "Walk me through it. Start at line 1: what does it do?",
+  "What's stored in each variable right after that line?",
+  "Is that what the programmer meant? Keep going, one line at a time.",
+  "Where did what you said and what the program did stop matching? That's your bug."
+];
+let i=0;const say=document.getElementById('say');
+function show(){say.textContent=lines[i];document.getElementById('next').textContent=i===lines.length-1?"Start over":"Next question";}
+function step(){i=(i+1)%lines.length;show();}
+document.getElementById('next').addEventListener('click',step);
+document.getElementById('pip').addEventListener('click',step);
+show();
+</script>
+</body>
+</html>
