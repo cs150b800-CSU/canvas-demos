@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip as Ada Lovelace</title>
+<meta name="claude:search" content="A small transparent strip for an intro Python course page. A round green helper character in a bonnet, lace collar and holding a punch card peeks over the top of a history card about Ada Lovelace. Clicking him steps through three short speech bubbles about her program for a machine that didn't exist yet and the habit of predicting before running.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Pip in costume, playful and brief, three bubbles then gone.
+   PICTURE: Pip peeks up over the top right corner of the Ada card in a plum bonnet with a ribbon, a lace collar and a punch card; bubble opens to his left.
+   COLOUR and TYPE: pine green Pip, plum bonnet, cream punch card; Fraunces for the speaker, Atkinson Hyperlegible for the lines. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#18231f;--muted:#4f5e58;--plum:#6a3f7a;--plum2:#8a5a9c;--gold:#f2c14e;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.strip{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;padding:6px 18px 0 6px;min-height:104px}
+.hang{position:relative;width:132px;height:100px;flex:none;overflow:hidden}
+.pip{all:unset;position:absolute;left:0;bottom:0;width:132px;height:100px;cursor:pointer;transform:translateY(100%);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.strip.up .pip{transform:translateY(6px);animation:bob 3.2s ease-in-out .8s infinite}
+@keyframes bob{0%,100%{transform:translateY(6px)}50%{transform:translateY(1px)}}
+.pip:hover{animation-play-state:paused}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:12px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.psst{position:absolute;right:150px;bottom:18px;font:700 13px/1 "Atkinson Hyperlegible",sans-serif;color:var(--plum);background:#fff;border:2px solid var(--plum2);border-radius:999px;padding:5px 10px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.strip.up .psst{opacity:1}
+.strip.open .psst,.strip.seen .psst{opacity:0}
+.bubble{position:relative;align-self:flex-end;margin-bottom:12px;max-width:min(520px,calc(100% - 150px));padding:9px 14px 10px;border-radius:14px;border:2px solid var(--plum2);background:#fff;box-shadow:0 6px 16px rgba(60,30,80,.12)}
+.bubble[hidden]{display:none}
+.bubble::after{content:"";position:absolute;right:-9px;bottom:18px;width:14px;height:14px;background:#fff;border-right:2px solid var(--plum2);border-top:2px solid var(--plum2);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:14px;color:var(--plum)}
+.line{margin:2px 0 8px;font-size:15px}
+.ctl{display:flex;align-items:center;gap:8px}
+.count{font-size:12px;color:var(--muted);margin-right:auto}
+button.b{min-height:36px;min-width:44px;padding:0 14px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid var(--pine2);background:var(--pine2);color:#fff}
+button.b.ghost{background:#fff;color:var(--ink);border-color:#cfd9d3}
+button.b:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:520px){
+  .strip{flex-direction:column;align-items:flex-end;padding-right:8px}
+  .bubble{max-width:100%;margin-bottom:6px;order:-1}
+  .bubble::after{right:44px;bottom:-9px;transform:rotate(135deg)}
+  .psst{right:142px}}
+@media (prefers-reduced-motion:reduce){
+  .pip{transition:opacity .3s;transform:translateY(6px);opacity:0}
+  .strip.up .pip{opacity:1;animation:none}
+  .lid,.ant{animation:none}}
+</style>
+</head>
+<body>
+<div class="strip" id="strip">
+  <span class="psst" aria-hidden="true">psst! It's me, Ada</span>
+  <section class="bubble" id="bubble" hidden aria-live="polite">
+    <div class="who">Pip, as Ada Lovelace</div>
+    <p class="line" id="line"></p>
+    <div class="ctl">
+      <span class="count" id="count"></span>
+      <button class="b ghost" id="close">Close</button>
+      <button class="b" id="next">Next</button>
+    </div>
+  </section>
+  <div class="hang">
+    <button class="pip" id="pip" aria-label="Pip dressed as Ada Lovelace. Click to hear from Ada." aria-expanded="false" aria-controls="bubble">
+      <svg viewBox="-6 -14 132 110" aria-hidden="true">
+        <!-- antenna through the bonnet -->
+        <g class="ant"><path d="M60 14 Q58 2 64 -4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+          <path fill="#f2c14e" d="M65 -12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+        <!-- body -->
+        <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 40 60 34 Q40 44 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <!-- bonnet: crown, brim, ribbons -->
+        <path d="M18 54 Q16 12 60 10 Q104 12 102 54 Q96 30 60 28 Q24 30 18 54Z" fill="#6a3f7a"/>
+        <path d="M18 54 Q24 30 60 28 Q96 30 102 54 Q94 36 60 35 Q26 36 18 54Z" fill="#c9a8d6"/>
+        <path d="M30 18 Q60 4 90 18" fill="none" stroke="#8a5a9c" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <path d="M19 52 Q16 66 22 80" fill="none" stroke="#8a5a9c" stroke-width="4" stroke-linecap="round"/>
+        <path d="M101 52 Q104 66 98 80" fill="none" stroke="#8a5a9c" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(22 80)"><path d="M0 0 L-10 -6 L-10 6Z M0 0 L10 -6 L10 6Z" fill="#8a5a9c"/><circle r="3" fill="#6a3f7a"/></g>
+        <!-- face -->
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+        <path d="M52 73 Q60 80 68 73" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="33" cy="70" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="70" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+        <!-- lace collar -->
+        <path d="M22 86 Q60 80 98 86 L98 92 Q92 98 86 92 Q80 98 74 92 Q68 98 62 92 Q56 98 50 92 Q44 98 38 92 Q32 98 26 92 Q22 96 22 92Z" fill="#fffaf0" stroke="#e6dcc8" stroke-width="1"/>
+        <g fill="#e6dcc8"><circle cx="32" cy="88" r="1.3"/><circle cx="44" cy="87" r="1.3"/><circle cx="56" cy="86.5" r="1.3"/><circle cx="68" cy="86.5" r="1.3"/><circle cx="80" cy="87" r="1.3"/><circle cx="90" cy="88" r="1.3"/></g>
+        <!-- hands on the card edge -->
+        <rect x="2" y="88" width="24" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+        <!-- punch card in right hand -->
+        <g transform="translate(92 62) rotate(-12)">
+          <rect x="0" y="0" width="30" height="20" rx="2" fill="#f6ecd2" stroke="#b89f6a" stroke-width="1.5"/>
+          <path d="M24 0 L30 6 L30 0Z" fill="#fff"/>
+          <g fill="#3a2f1c"><rect x="4" y="4" width="2" height="3"/><rect x="9" y="4" width="2" height="3"/><rect x="18" y="4" width="2" height="3"/><rect x="6" y="9" width="2" height="3"/><rect x="14" y="9" width="2" height="3"/><rect x="22" y="9" width="2" height="3"/><rect x="4" y="14" width="2" height="3"/><rect x="11" y="14" width="2" height="3"/><rect x="19" y="14" width="2" height="3"/><rect x="25" y="14" width="2" height="3"/></g>
+        </g>
+        <rect x="94" y="80" width="24" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+{
+const LINES=[
+ "I'm Ada for the day! In 1843 I wrote a program for a machine that didn't exist yet. With nothing to test on, I had to imagine every step and predict what it would do.",
+ "I also imagined that a machine like this could work with more than numbers, like letters, symbols, even music. That came true more than a century after I was gone.",
+ "Some call me the godmother of coding. My secret was predicting what code would do before anything could run it, and that's the habit you're building this week."
+];
+const $=id=>document.getElementById(id);
+const strip=$('strip'),bubble=$('bubble'),line=$('line'),count=$('count'),next=$('next'),close=$('close'),pip=$('pip');
+let i=0;
+function show(n){i=n;line.textContent=LINES[i];count.textContent=(i+1)+' of '+LINES.length;next.textContent=i<LINES.length-1?'Next':'Start over';size()}
+function open(){bubble.hidden=false;strip.classList.add('open','seen');pip.setAttribute('aria-expanded','true');show(0);next.focus()}
+function shut(){bubble.hidden=true;strip.classList.remove('open');pip.setAttribute('aria-expanded','false');size();pip.focus()}
+pip.addEventListener('click',()=>{if(bubble.hidden)open();else shut()});
+next.addEventListener('click',()=>show((i+1)%LINES.length));
+close.addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bubble.hidden)shut()});
+let up=false;
+function rise(){if(up)return;up=true;setTimeout(()=>strip.classList.add('up'),200)}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){rise();io.disconnect()}},{threshold:.5});io.observe(strip);setTimeout(rise,5000)}else rise();
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(strip.getBoundingClientRect().height)}),'*')}catch(e){}}
+new ResizeObserver(size).observe(strip);
+}
+</script>
+</body>
+</html>
