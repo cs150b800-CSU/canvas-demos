@@ -17,6 +17,7 @@
 :root{color-scheme:light;--pine:#1e4d2b;--pip:#16614f;--orange:#b35900;--orangebg:#fdf0e3;--ink:#2d3b45;--muted:#4a5a50;--line:#c9d6cc;--gold:#f2c14e;--focus:#0b6bcb;--soft:#f4f8f5}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+main{display:block;padding:2px 2px 4px}
 body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
 .hint{margin:0 0 8px;font-size:14px;color:var(--muted)}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -62,7 +63,8 @@ body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,
 </style>
 </head>
 <body>
-<p class="hint" id="hint">Click a day to see what it means for you. All times are Mountain Time.</p>
+<main id="root">
+<p class="hint" id="hint">Click a day to see what it means for you.</p>
 <div class="strip" id="strip" role="group" aria-labelledby="hint"></div>
 <section class="panel" id="panel" aria-live="polite">
   <div class="content" id="content"></div>
@@ -84,6 +86,7 @@ body{background:#fff;color:var(--ink);font:16px/1.5 Lato,"Helvetica Neue",Arial,
     </div>
   </div>
 </section>
+</main>
 <script>
 {
 const days=[
@@ -125,8 +128,11 @@ function open(k,user){
   if(user){panel.classList.add('swap');setTimeout(()=>panel.classList.remove('swap'),60)}
   resize();
 }
-function resize(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(document.documentElement.scrollHeight)+4}),'*')}catch(e){}}
-window.addEventListener('resize',resize);
+// Ask Canvas to fit the frame to the content. Measure the content itself, not the window, so the frame never grows in a loop.
+const root=document.getElementById('root');let lastH=0;
+function resize(){const h=Math.ceil(root.getBoundingClientRect().height)+6;if(Math.abs(h-lastH)<3)return;lastH=h;
+  try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:h}),'*')}catch(e){}}
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(root);else window.addEventListener('resize',resize);
 open(todayIdx,false);
 }
 </script>
