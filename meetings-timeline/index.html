@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .tl{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-auto-rows:auto;gap:6px 4px;position:relative}
 .wk{grid-row:1;text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding-bottom:4px;border-bottom:2px solid var(--edge)}
 .lane{grid-column:1/-1;font-size:13px;color:var(--muted);margin:6px 0 -2px}
-.ev{all:unset;box-sizing:border-box;position:relative;cursor:pointer;border-radius:8px;padding:7px 8px;font-size:13px;font-weight:700;line-height:1.25;min-height:48px;display:flex;flex-direction:column;justify-content:center;transition:transform .15s,box-shadow .15s}
+.ev{all:unset;box-sizing:border-box;position:relative;cursor:pointer;border-radius:8px;padding:7px 6px;font-size:13px;hyphens:auto;overflow-wrap:anywhere;font-weight:700;line-height:1.25;min-height:48px;display:flex;flex-direction:column;justify-content:center;transition:transform .15s,box-shadow .15s}
 .ev .wl{display:none;font-weight:400;font-size:13px}
 .ev.req{background:var(--solid);color:var(--solidink);box-shadow:0 3px 10px rgba(30,77,43,.25)}
 .ev.opt{border:2px dashed var(--opt);color:var(--muted);background:transparent;opacity:.8}
@@ -140,7 +140,7 @@ const EV=[
  {id:'trace',kind:'opt',lane:4,c:[4,5],short:'Trace clinics',wk:'Week 4',name:'Trace clinics',chips:['Optional','2 sessions','Recorded'],text:'Two sessions with worked examples. Recorded, so you can watch later.'},
  {id:'c1',kind:'req',lane:3,c:[7,9],short:'Walkthrough Cycle 1',wk:'Weeks 7–8',name:'Walkthrough Cycle 1',chips:['12 min','With a UTA','Live, not recorded'],text:'Booking opens once you submit Mini-Project 1.',act:BOOK_SCHED},
  {id:'dbg',kind:'opt',lane:4,c:[9,10],short:'Debug clinic',wk:'Week 9',name:'Debugging clinic',chips:['Optional','Thursday evening','Recorded'],text:'Thursday evening, after the gate: a UTA hunts bugs aloud using the log format.'},
- {id:'c2',kind:'req',lane:3,c:[10,11],short:'Cycle 2 (recorded)',wk:'Week 10',name:'Walkthrough Cycle 2',chips:['You record it','Not a live meeting'],text:'Recorded on your own. Not a live meeting, and the one meeting that isn’t on Teams.'},
+ {id:'c2',kind:'req',lane:3,c:[10,11],short:'Cycle 2',wk:'Week 10',name:'Walkthrough Cycle 2',chips:['You record it','Not a live meeting'],text:'Recorded on your own. Not a live meeting, and the one meeting that isn’t on Teams.'},
  {id:'con',kind:'req',lane:3,c:[12,13],short:'Consult',wk:'Week 12',name:'Proposal consult',chips:['10 min','With a UTA','Live, or async by request'],text:'After you submit your proposal. Live, or asynchronous by request.',act:BOOK_SCHED},
  {id:'cl',kind:'opt',lane:4,c:[14,15],short:'Project clinics',wk:'Week 14',name:'Project clinics',chips:['Optional','Not recorded'],text:'Tuesday, Thursday and Saturday evenings, or a bookable 15-minute one-to-one at another hour. You drive; UTAs never touch the keyboard. Not recorded, because your project is on screen.',note:'The one-to-one is booked in Microsoft Bookings.'},
  {id:'fin',kind:'req',lane:3,c:[15,16],short:'Final presentation',wk:'Week 15',name:'Final presentation + Cycle 3',chips:['About 10 min','A UTA and another lab team','Live, not recorded'],text:'About 6 minutes, then Cycle 3. Wednesday to Friday, with a UTA and another lab team as your audience, in the block your team books. Lab 13, your dress rehearsal, comes first.',act:'Your team books its block in the scheduler linked from its page. Each booking comes with its Teams link.'},
