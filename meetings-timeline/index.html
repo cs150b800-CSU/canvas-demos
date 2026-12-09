@@ -46,9 +46,14 @@ button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sw{width:22px;height:12px;border-radius:3px;display:inline-block}
 .sw.req{background:var(--solid)}.sw.opt{border:2px dashed var(--opt)}
 /* grid */
-.tl{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-auto-rows:auto;gap:6px 4px;position:relative}
-.wk{grid-row:1;text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding-bottom:4px;border-bottom:2px solid var(--edge)}
-.lane{grid-column:1/-1;font-size:13px;color:var(--muted);margin:6px 0 -2px}
+.wkcap{font-size:13px;font-weight:700;color:var(--muted);margin:6px 0 4px}
+.tl{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:auto;gap:6px 4px;position:relative}
+.wk{grid-row:1;text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding-bottom:4px;border-bottom:2px solid var(--edge);line-height:1.15}
+.wk .w{display:block;font-size:11px;font-weight:400}
+.wk.fin{opacity:.6;border-bottom-style:dashed}
+.fincell{grid-column:16;grid-row:2/10;border-radius:8px;border:2px dashed var(--edge);background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--edge) 35%,transparent) 8px 10px);color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 2px;opacity:.8}
+.fincell b{font-weight:700}.fincell .m16{display:none}
+.lane{grid-column:1/16;font-size:13px;color:var(--muted);margin:6px 0 -2px}
 .ev{all:unset;box-sizing:border-box;position:relative;cursor:pointer;border-radius:8px;padding:7px 6px;font-size:13px;hyphens:auto;overflow-wrap:anywhere;font-weight:700;line-height:1.25;min-height:48px;display:flex;flex-direction:column;justify-content:center;transition:transform .15s,box-shadow .15s}
 .ev .wl{display:none;font-weight:400;font-size:13px}
 .ev.req{background:var(--solid);color:var(--solidink);box-shadow:0 3px 10px rgba(30,77,43,.25)}
@@ -79,7 +84,9 @@ button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media (max-width:640px){
   .pipstrip{grid-template-columns:60px minmax(0,1fr)}.pip{width:56px;height:45px}
   .tl{display:flex;flex-direction:column;gap:8px}
-  .wk,.lane{display:none}
+  .wk,.lane,.wkcap{display:none}
+  .fincell{writing-mode:horizontal-tb;transform:none;order:99;justify-content:flex-start;padding:10px 12px;font-size:15px;gap:6px;flex-wrap:wrap}
+  .fincell .m16{display:inline}
   .ev{min-height:52px;font-size:15px;padding:10px 12px}
   .ev .wl{display:block}
 }
@@ -118,6 +125,7 @@ button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
       <span><i class="sw opt"></i>Optional</span>
       <span><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f2c14e" stroke="#c99a1e"/><path d="M6 10.5l3 3 5-6" fill="none" stroke="#3b2a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You act here</span>
     </div>
+    <p class="wkcap" aria-hidden="true">Week of the semester &rarr;</p>
     <div class="tl" id="tl" role="list"></div>
     <div class="det" id="det" tabindex="-1" aria-live="polite"></div>
     <div class="miss">
@@ -157,7 +165,8 @@ const PINSVG='<svg class="pin" viewBox="0 0 20 20" aria-hidden="true"><circle cx
 const $=id=>document.getElementById(id);
 const tl=$('tl'),det=$('det');
 let html='';
-for(let w=1;w<=15;w++)html+=`<div class="wk" aria-hidden="true">${w}</div>`;
+for(let w=1;w<=16;w++)html+=`<div class="wk${w===16?' fin':''}" aria-hidden="true"><span class="w">Wk</span>${w}</div>`;
+html+='<div class="fincell" role="listitem"><span class="m16">Week 16:</span><b>Finals week</b><span>No meetings</span></div>';
 html+='<div class="lane" style="grid-row:2" aria-hidden="true">Every week</div>';
 html+=EV.map(e=>{
   const row=e.lane===2?3:e.lane===3?5:e.lane===4?7:9;
