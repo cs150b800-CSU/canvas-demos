@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip's Welcome Tour</title>
+<meta name="claude:search" content="A small panel for the top of an intro Python course's welcome page, where a friendly round green helper character peeks up from the bottom edge and gives a seven-stop guide to the page: what to do first, what is required before the first Monday, the Week 1 deadlines, the weekly rhythm, and what can wait. Students step through with Back and Next, can skip, and can replay. Built to be hosted on its own and embedded in a learning management system page with an iframe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly guide on the first day, short and calm, never a lecture.
+   IDEA: a helper leaning on the bottom edge of the page frame, pointing out where to look.
+   PICTURE: Pip, large at the left, rising from the bottom edge, with one speech bubble.
+   COLOUR and TYPE: white paper and pine green like the course pages, gold for the step dots; Fraunces for Pip's name, Atkinson Hyperlegible body.
+   LAYOUT: one strip about 280px tall: Pip left, bubble right with step dots and buttons; stacks on phones. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#18231f;--muted:#4f5e58;--line:#d8e3dd;--gold:#f2c14e;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.wrap{position:relative;height:100%;min-height:280px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:end;padding:14px 16px 0;border:2px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff 55%,#f1f7f3);overflow:hidden}
+.pipbox{position:relative;align-self:end;height:120px}
+.pip{all:unset;position:absolute;left:4px;bottom:0;width:140px;height:112px;cursor:pointer;transform:translateY(105%);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.wrap.up .pip{transform:translateY(6px)}
+.pip:hover{transform:translateY(0)}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:12px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.bubble{position:relative;align-self:center;margin:0 0 18px;padding:14px 18px 12px;border-radius:16px;border:2px solid var(--pine2);background:#fff;box-shadow:0 8px 22px rgba(15,74,60,.12);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.wrap.talk .bubble{opacity:1;transform:none}
+.bubble::before{content:"";position:absolute;left:-11px;bottom:26px;width:18px;height:18px;background:#fff;border-left:2px solid var(--pine2);border-bottom:2px solid var(--pine2);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:18px;color:var(--pine2);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.who small{font:14px "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
+.head{margin:4px 0 2px;font-weight:700}
+.body{margin:0;color:var(--ink)}
+.look{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.look b{color:var(--pine2)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.dots{display:flex;gap:6px;margin-right:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold);box-shadow:0 0 0 2px #e3ad2b inset}
+button.b{min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink)}
+button.b.main{background:var(--pine2);border-color:var(--pine2);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button.b:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{all:unset;cursor:pointer;font-size:14px;color:var(--muted);text-decoration:underline;padding:10px 4px}
+.skip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:560px){
+  body{font-size:16px}
+  .wrap{grid-template-columns:90px minmax(0,1fr);padding:10px 10px 0}
+  .pip{width:86px;height:70px}.pipbox{height:76px}
+  .bubble{padding:12px 12px 10px}}
+@media (prefers-reduced-motion:reduce){
+  .pip{transition:opacity .3s;transform:translateY(6px);opacity:0}.wrap.up .pip{opacity:1}
+  .lid,.ant{animation:none}.bubble{transition:opacity .3s;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="pipbox">
+    <button class="pip" id="pip" aria-label="Pip, your course guide. Restart the tour">
+      <svg viewBox="0 0 120 96" aria-hidden="true">
+        <g class="ant"><path d="M60 22 Q58 10 64 4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+          <path fill="#f2c14e" d="M65 -4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+        <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 36 60 32 Q40 40 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+        <path d="M52 74 Q60 81 68 74" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="33" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+        <rect x="2" y="86" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+        <rect x="92" y="86" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+  <section class="bubble" aria-labelledby="h" aria-live="polite">
+    <div class="who">Pip <small id="count"></small></div>
+    <p class="head" id="h"></p>
+    <p class="body" id="say"></p>
+    <p class="look" id="look"></p>
+    <div class="row">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <button class="skip" id="skip">Skip the tour</button>
+      <button class="b" id="back">Back</button>
+      <button class="b main" id="next">Next</button>
+    </div>
+  </section>
+</div>
+<script>
+{
+const stops=[
+  {h:"Hi again, it's Pip! This page looks long.",s:"Most of it you'll only need later. I'll point out what to do first, so nothing important slips by.",l:''},
+  {h:'Start with item 1',s:'Read How This Course Works (about five minutes), then the syllabus. They cover the rules you will use every week.',l:'<b>Look for:</b> the Next button at the bottom of this page. It takes you there.'},
+  {h:'The one thing that is required before Monday',s:'The Syllabus and Course Structure Quiz, at the end of this module. Module 1 opens only after you submit it.',l:'<b>Look for:</b> the Before Monday box at the very bottom.'},
+  {h:'Get set up: items 2 and 3',s:'Get access to zyBooks, then open your coding workspace there. You need a computer, because phones will not work for coding.',l:'<b>Look for:</b> the Getting Started page, which has a three-minute video.'},
+  {h:'Week 1: items 7 and 9',s:'Talk to a UTA at least once by Friday of Week 1. Then open Teams and find the Origins channel, where your first post goes.',l:'<b>Also by Friday:</b> the Lab Availability Form. It decides who you work with all semester.'},
+  {h:'Learn the weekly rhythm: item 8',s:'Weeks open on Monday. Wednesday night gates close with no late window. Thursday brings new videos. Sunday night the main work is due.',l:'<b>Look for:</b> Wednesday night. That deadline does not move.'},
+  {h:'Skim the rest for now: items 4, 5 and 6',s:'Tech support, university policies and accommodations are here when you need them. If you use accommodations, read item 6 now.',l:'<b>Next step:</b> scroll down to item 1 and begin.'}];
+const wrap=document.getElementById('wrap'),h=document.getElementById('h'),say=document.getElementById('say'),look=document.getElementById('look'),count=document.getElementById('count'),dots=document.getElementById('dots'),back=document.getElementById('back'),next=document.getElementById('next'),skip=document.getElementById('skip'),pip=document.getElementById('pip');
+dots.innerHTML=stops.map(()=>'<i></i>').join('');
+let i=0;
+function render(){
+  const st=stops[i];h.textContent=st.h;say.textContent=st.s;look.innerHTML=st.l;look.hidden=!st.l;
+  count.textContent=`${i+1} of ${stops.length}`;
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  back.disabled=i===0;next.textContent=i===stops.length-1?'Done':i===0?'Show me':'Next';
+  skip.hidden=i===stops.length-1;
+}
+function done(){
+  i=stops.length;h.textContent='You are all set.';say.textContent='Scroll down to item 1 when you are ready. Click me any time to see the tour again.';
+  look.hidden=true;count.textContent='';[...dots.children].forEach(d=>d.classList.remove('on'));
+  back.hidden=true;next.hidden=true;skip.hidden=true;
+  try{localStorage.setItem('pipWelcomeSeen','1')}catch(e){}
+}
+function restart(){i=0;back.hidden=false;next.hidden=false;render();next.focus()}
+next.addEventListener('click',()=>{if(i===stops.length-1)done();else{i++;render()}});
+back.addEventListener('click',()=>{if(i>0){i--;render()}});
+skip.addEventListener('click',done);
+pip.addEventListener('click',restart);
+document.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='ArrowRight'&&!next.hidden)next.click();if(e.key==='ArrowLeft'&&!back.hidden)back.click()});
+let seen=false;try{seen=localStorage.getItem('pipWelcomeSeen')==='1'}catch(e){}
+render();if(seen)done();
+setTimeout(()=>wrap.classList.add('up'),300);
+setTimeout(()=>wrap.classList.add('talk'),800);
+}
+</script>
+</body>
+</html>
