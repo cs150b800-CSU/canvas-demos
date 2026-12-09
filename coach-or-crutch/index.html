@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach or Crutch?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Coach or Crutch? An original retro climbing game for the AI Ladder page.
+   Pip sits at the top and tosses cards. Pick the coach move to climb a rung; a crutch drops you one.
+   You slide down slowly while you think (Calm mode turns that off). */
+:root{color-scheme:dark;--bg:#12121f;--bg2:#1b1b30;--ink:#f3f1ea;--muted:#b9b6c9;--pine:#16614f;--leaf:#5fbf83;--gold:#f2c14e;--red:#ff6b5e;--violet:#8f7cf7;--ledge:#3a3466;--focus:#7cc4ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#24224a 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.pix{font-family:"Press Start 2P",ui-monospace,monospace;letter-spacing:.02em}
+#app{max-width:820px;margin:0 auto;padding:14px 14px 24px;position:relative}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+h1{font-size:clamp(14px,2.6vw,20px);margin:0;color:var(--gold);text-shadow:3px 3px 0 #7a3d00}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+#rungTxt{font-size:11px;color:var(--leaf)}
+.calm{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:40px}
+.calm input{width:20px;height:20px;accent-color:var(--leaf)}
+/* stage */
+.stage{position:relative;height:clamp(360px,58vh,470px);border:4px solid #2c2852;border-radius:6px;background:
+  linear-gradient(transparent 0 calc(100% - 2px),rgba(255,255,255,.03) 0) 0 0/100% 4px,
+  linear-gradient(180deg,#1a1834,#0f0f1c);overflow:hidden;box-shadow:inset 0 0 0 2px #000,0 0 30px rgba(143,124,247,.15)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 72% 9%,#fff6,transparent),radial-gradient(1px 1px at 40% 30%,#fff5,transparent),radial-gradient(1px 1px at 88% 40%,#fff6,transparent),radial-gradient(1px 1px at 22% 55%,#fff4,transparent),radial-gradient(1px 1px at 60% 62%,#fff4,transparent)}
+.ledge{position:absolute;left:5%;right:5%;height:10px;transform:translateY(-1px);background:
+  repeating-linear-gradient(90deg,var(--ledge) 0 14px,#4b438a 14px 16px);border-top:2px solid #6d62c4;border-bottom:2px solid #1d1940}
+.ledge.top{background:repeating-linear-gradient(90deg,#1e5a48 0 14px,#2a7d68 14px 16px);border-top-color:var(--leaf);border-bottom-color:#0b2a22}
+.rl{position:absolute;left:5.5%;font-size:9px;color:#8a84b8;transform:translateY(4px)}
+.ladder{position:absolute;width:34px;margin-left:-17px;border-left:4px solid var(--gold);border-right:4px solid var(--gold);background:repeating-linear-gradient(180deg,transparent 0 9px,var(--gold) 9px 12px);opacity:.85}
+#pip{position:absolute;width:70px;height:56px;left:50%;margin-left:-35px;transform:translateY(-100%)}
+#pip svg{width:100%;height:100%;display:block}
+#pip.toss{animation:toss .45s ease-out}
+@keyframes toss{30%{transform:translateY(-110%) rotate(-8deg)}60%{transform:translateY(-100%) rotate(6deg)}}
+.lid{animation:blink 4.5s infinite;transform-origin:center 56px}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+#me{position:absolute;width:30px;height:40px;margin-left:-15px;transform:translateY(-100%);transition:filter .2s}
+#me svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+#me.good{filter:drop-shadow(0 0 8px var(--leaf))}
+#me.bad{animation:shake .4s;filter:drop-shadow(0 0 8px var(--red))}
+@keyframes shake{25%{margin-left:-21px}75%{margin-left:-9px}}
+#card{position:absolute;width:30px;height:38px;margin-left:-15px;background:#fffbe9;border:3px solid var(--gold);border-radius:3px;box-shadow:3px 3px 0 #000;display:none;font-size:14px;color:#3b2a00;text-align:center;line-height:30px}
+.pop{position:absolute;font-size:12px;pointer-events:none;animation:pop 1s ease-out forwards;text-shadow:2px 2px 0 #000}
+@keyframes pop{to{transform:translateY(-36px);opacity:0}}
+/* panel */
+.panel{margin-top:12px;background:var(--bg2);border:3px solid #2c2852;border-radius:6px;padding:12px 14px 14px;min-height:178px}
+.who{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--leaf);margin-bottom:6px}
+#say{margin:0 0 10px;font-size:17px}
+#say b{color:var(--gold)}
+#say.bad b{color:var(--red)}
+.moment{margin:0 0 8px;font-size:10px;color:var(--gold)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{font:inherit;font-size:16px;text-align:left;color:var(--ink);background:#25233f;border:3px solid #5a52a8;border-radius:6px;padding:12px 14px;cursor:pointer;box-shadow:4px 4px 0 #000;min-height:72px;display:flex;gap:10px;align-items:flex-start}
+.choice:hover{border-color:var(--gold);transform:translate(-1px,-1px);box-shadow:5px 5px 0 #000}
+.choice .k{font-family:"Press Start 2P",monospace;font-size:10px;background:var(--gold);color:#2b1d00;border-radius:3px;padding:4px 6px;flex:none;margin-top:2px}
+.hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.b{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 18px;border-radius:6px;border:3px solid var(--gold);background:var(--gold);color:#2b1d00;cursor:pointer;box-shadow:4px 4px 0 #000;text-decoration:none;display:inline-flex;align-items:center}
+.b.ghost{background:transparent;color:var(--gold)}
+.rule{margin:12px 0 0;font-size:14px;color:var(--muted);border-left:4px solid var(--leaf);padding-left:10px}
+.rule b{color:var(--ink)}
+/* overlays */
+.ov{position:absolute;inset:0;background:rgba(10,10,20,.92);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:6px}
+.ov[hidden]{display:none}
+.box{max-width:560px;text-align:center}
+.box h2{font-size:clamp(16px,3.4vw,24px);color:var(--gold);margin:0 0 14px;line-height:1.5;text-shadow:3px 3px 0 #7a3d00}
+.box p{margin:0 0 12px}
+.box .rule{text-align:left;margin:14px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.big{font-size:40px;line-height:1;margin:4px 0 10px}
+#winH:focus{outline:none}
+/* always-there exit, top right, above every overlay */
+.exit{position:fixed;top:12px;right:14px;z-index:20;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:6px;background:rgba(18,18,31,.9);color:var(--gold);border:3px solid var(--gold);box-shadow:3px 3px 0 #000;font-weight:700;font-size:15px;text-decoration:none}
+.exit:hover{background:var(--gold);color:#2b1d00}
+@media (max-width:1160px){#app{padding-top:66px}}
+@media (max-width:560px){.btns{grid-template-columns:1fr}.choice{min-height:0}}
+@media (prefers-reduced-motion:reduce){.lid,#pip.toss,#me.bad,.pop{animation:none}.choice:hover{transform:none}}
+</style>
+</head>
+<body>
+<a class="exit" id="exit" href="https://colostate.instructure.com/courses/233296/pages/the-verification-thesis-and-the-ai-ladder" target="_top">&larr; Back to Canvas</a>
+<main id="app">
+  <div class="top">
+    <h1 class="pix">COACH OR CRUTCH?</h1>
+    <div class="hud">
+      <span id="rungTxt" class="pix">RUNG 0 / 6</span>
+      <label class="calm"><input type="checkbox" id="calm"> Calm mode: no sliding</label>
+    </div>
+  </div>
+
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="stars"></div>
+    <div id="world"></div>
+    <div id="pip">
+      <svg viewBox="0 0 120 96">
+        <path d="M60 22 Q58 10 64 4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+        <path fill="#f2c14e" d="M65 -4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+        <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 36 60 32 Q40 40 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+      </svg>
+    </div>
+    <div id="card">?</div>
+    <div id="me">
+      <svg viewBox="0 0 12 16" shape-rendering="crispEdges">
+        <rect x="3" y="0" width="6" height="2" fill="#3b2a1a"/>
+        <rect x="3" y="2" width="6" height="4" fill="#f0c9a0"/>
+        <rect x="4" y="3" width="1" height="1" fill="#1a1a1a"/><rect x="7" y="3" width="1" height="1" fill="#1a1a1a"/>
+        <rect x="2" y="1" width="1" height="4" fill="#5fbf83"/><rect x="9" y="1" width="1" height="4" fill="#5fbf83"/><rect x="2" y="0" width="8" height="1" fill="#5fbf83"/>
+        <rect x="2" y="6" width="8" height="5" fill="#7cc4ff"/>
+        <rect x="0" y="6" width="2" height="4" fill="#7cc4ff"/><rect x="10" y="6" width="2" height="4" fill="#7cc4ff"/>
+        <rect x="0" y="10" width="2" height="1" fill="#f0c9a0"/><rect x="10" y="10" width="2" height="1" fill="#f0c9a0"/>
+        <rect x="3" y="11" width="2" height="4" fill="#2f3a66"/><rect x="7" y="11" width="2" height="4" fill="#2f3a66"/>
+        <rect x="2" y="15" width="3" height="1" fill="#111"/><rect x="7" y="15" width="3" height="1" fill="#111"/>
+      </svg>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Pip's card">
+    <div class="who pix" aria-hidden="true">PIP SAYS</div>
+    <p id="say" aria-live="polite"></p>
+    <div id="choices" hidden>
+      <p class="moment pix" id="moment"></p>
+      <div class="btns" role="group" aria-labelledby="moment">
+        <button class="choice" id="c0"><span class="k" aria-hidden="true">1</span><span class="t"></span></button>
+        <button class="choice" id="c1"><span class="k" aria-hidden="true">2</span><span class="t"></span></button>
+      </div>
+      <p class="hint">Pick the coach move. Keys 1 and 2 work too.</p>
+    </div>
+    <div id="reasonBox" hidden><button class="b" id="goOn">Got it, keep climbing</button></div>
+  </section>
+
+  <p class="rule"><b>The rule:</b> “If the AI is producing the thing being graded, it’s a crutch. If it’s strengthening your ability to produce that thing yourself, it’s a coach.”</p>
+
+  <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="introH">
+    <div class="box">
+      <h2 class="pix" id="introH">COACH OR CRUTCH?</h2>
+      <p>I’m at the top, tossing down moments from your week. Each one has two moves.</p>
+      <p><b>Pick the coach move to climb a rung.</b> A crutch drops you a rung. Six rungs gets you to me. You slide down slowly while you think, and a little faster the higher you go.</p>
+      <p class="rule"><b>The rule:</b> “If the AI is producing the thing being graded, it’s a crutch. If it’s strengthening your ability to produce that thing yourself, it’s a coach.”</p>
+      <label class="calm"><input type="checkbox" id="calm2"> Calm mode: no sliding</label>
+      <div class="row"><button class="b" id="start">Start climbing</button></div>
+    </div>
+  </div>
+
+  <div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="winH" hidden>
+    <div class="box">
+      <h2 class="pix" id="winH" tabindex="-1">YOU MADE IT!</h2>
+      <p class="big" aria-hidden="true">★ ★ ★</p>
+      <p id="recap"></p>
+      <p>That’s the coach rung: AI makes you think harder, and the work stays yours.</p>
+      <div class="row">
+        <button class="b" id="again">Play again</button>
+        <a class="b ghost" id="backLink" href="https://colostate.instructure.com/courses/233296/pages/the-verification-thesis-and-the-ai-ladder" target="_top">Back to the page</a>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+{
+const PAIRS=[
+ {m:'Failing doctest',coach:'Ask AI what the failing test is telling you.',crutch:'Ask AI to fix it so you can see the right answer and learn from it.',why:'The fix shows you the answer, not how to find it next time.'},
+ {m:'While loops',coach:'Ask AI to quiz you on how while loops end.',crutch:'Ask AI to write the loop, then study it closely.',why:'Studying a loop you didn’t write isn’t the same as writing one.'},
+ {m:'Reflection',coach:'Ask AI which sentence is unclear, then rewrite it yourself.',crutch:'Let AI smooth out your wording, since the ideas are still yours.',why:'Your wording is part of what’s graded, so it has to be yours.'},
+ {m:'Planning',coach:'Explain your plan and ask AI to poke holes in it.',crutch:'Ask AI for the function so you can see how it should look.',why:'Once you’ve seen its version, your own plan stops growing.'},
+ {m:'Error message',coach:'Guess what the error means, then ask AI if you’re right.',crutch:'Ask AI to fix the error so you can get back to the real work.',why:'Fixing errors is the real work. It’s the skill you’re here to build.'},
+ {m:'Reading',coach:'Explain the idea in your own words and ask AI where you’re off.',crutch:'Ask AI to do the zyBooks activities so you have more time to code.',why:'The activities are the practice. Skip them and you skip the learning.'},
+ {m:'Testing',coach:'Write your own test cases, then ask AI what you missed.',crutch:'Have AI write the tests, since it’ll think of cases you won’t.',why:'Writing tests is how you learn what your code has to do.'},
+ {m:'Stuck',coach:'Ask AI for one hint, then try before asking again.',crutch:'Ask AI for a working version now and understand it later.',why:'Later rarely comes, and you’d be handing in work that isn’t yours.'},
+ {m:'Readable code',coach:'Ask AI why a variable name might confuse a reader.',crutch:'Have AI tidy your code before you submit, since the logic is still yours.',why:'Tidying is part of writing code. Let AI point, then you tidy.'},
+ {m:'Lists vs strings',coach:'Predict what [0] gives on each, then ask AI to check you.',crutch:'Ask AI which one fits and use its line, since it’s only one line.',why:'A line you didn’t choose is an idea you didn’t learn.'},
+ {m:'The AI Said',coach:'Trace the AI’s code by hand to find the hidden problem.',crutch:'Ask a second AI to double-check the first one’s code.',why:'You can’t check AI’s code until you can check code yourself.'},
+ {m:'Ranges',coach:'Predict what range(1, 5) gives, then ask AI to check you.',crutch:'Ask AI to fix the range so the output matches the example.',why:'Matching the output isn’t the same as knowing why it works.'}
+];
+const TOP=6, BASE=1/16, CAP=1/8; // rungs per second: 16 s per rung at the bottom, 8 s at the top
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const world=$('world'),me=$('me'),pip=$('pip'),card=$('card'),stage=$('stage');
+const say=$('say'),choices=$('choices'),reasonBox=$('reasonBox'),moment=$('moment');
+const btn=[$('c0'),$('c1')],calm=$('calm'),calm2=$('calm2');
+const ledgeY=i=>90-i*12.5;          // percent from top
+const ladderX=i=>i%2===0?76:24;     // segment i joins rung i and i+1
+let html='';
+for(let i=0;i<=TOP;i++){
+  html+=`<div class="ledge${i===TOP?' top':''}" style="top:${ledgeY(i)}%"></div>`;
+  if(i>0&&i<TOP)html+=`<div class="rl pix" style="top:${ledgeY(i)}%">${i}</div>`;
+  if(i<TOP)html+=`<div class="ladder" style="left:${ladderX(i)}%;top:${ledgeY(i+1)}%;height:${12.5}%"></div>`;
+}
+world.innerHTML=html;
+pip.style.top=ledgeY(TOP)+'%';
+
+let pos=0,disp=0,state='intro',queue=[],cur=null,flip=0,picks=0,coachPicks=0,last=performance.now(),shownRung=-1;
+calm.checked=calm2.checked=RM;
+calm.onchange=()=>{calm2.checked=calm.checked};
+calm2.onchange=()=>{calm.checked=calm2.checked};
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextPair(){
+  if(!queue.length){queue=shuffle(PAIRS.slice());if(cur&&queue[0]===cur)queue.push(queue.shift())}
+  return queue.shift();
+}
+function speed(){return Math.min(CAP,BASE+(CAP-BASE)*Math.min(pos,TOP)/(TOP-1))}
+function place(){
+  /* path: walk along the ledge to the next ladder (first 30% of a rung), then climb it */
+  const p=Math.max(0,Math.min(TOP,disp)),seg=Math.min(TOP,Math.floor(p)),f=p-seg;
+  const xPrev=seg===0?50:ladderX(seg-1);let x,y;
+  if(seg>=TOP){x=42;y=ledgeY(TOP)}
+  else if(f<.3){x=xPrev+(ladderX(seg)-xPrev)*(f/.3);y=ledgeY(seg)}
+  else{x=ladderX(seg);y=ledgeY(seg)-12.5*((f-.3)/.7)}
+  me.style.left=x+'%';me.style.top=y+'%';
+  const r=Math.min(TOP,Math.floor(pos+1e-6));
+  if(r!==shownRung){shownRung=r;$('rungTxt').textContent=`RUNG ${r} / ${TOP}`}
+}
+function pop(txt,color){
+  if(RM)return;
+  const d=document.createElement('div');d.className='pop pix';d.textContent=txt;d.style.color=color;
+  d.style.left=me.style.left;d.style.top=`calc(${me.style.top} - 50px)`;stage.appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+function throwCard(done){
+  pip.classList.remove('toss');void pip.offsetWidth;pip.classList.add('toss');
+  if(RM){done();return}
+  card.style.transition='none';card.style.display='block';
+  card.style.left='50%';card.style.top=`calc(${ledgeY(TOP)}% - 40px)`;
+  void card.offsetWidth;
+  card.style.transition='left .55s ease-in, top .55s cubic-bezier(.5,0,1,.6)';
+  card.style.left=me.style.left;card.style.top=`calc(${me.style.top} - 70px)`;
+  setTimeout(()=>{card.style.display='none';done()},560);
+}
+function deal(){
+  state='throw';choices.hidden=true;reasonBox.hidden=true;
+  cur=nextPair();flip=Math.random()<.5?0:1;
+  throwCard(()=>{
+    if(state!=='throw')return;
+    moment.textContent=cur.m.toUpperCase();
+    const opts=flip?[cur.crutch,cur.coach]:[cur.coach,cur.crutch];
+    btn.forEach((b,i)=>{b.querySelector('.t').textContent=opts[i];b.setAttribute('aria-label',`Choice ${i+1}: ${opts[i]}`)});
+    choices.hidden=false;state='choose';
+    if(!choices.contains(document.activeElement))btn[0].focus({preventScroll:true});
+  });
+}
+const CHEERS=['Coach move. Up you go!','Yes! You did the thinking.','That builds your skill. Climb!','Nice. The work stays yours.'];
+function pick(i){
+  if(state!=='choose')return;
+  picks++;
+  const isCoach=(i===0)!==(flip===1);
+  me.classList.remove('good','bad');void me.offsetWidth;
+  if(isCoach){
+    coachPicks++;pos=Math.min(TOP,pos+1);
+    me.classList.add('good');pop('+1','#5fbf83');
+    if(pos>=TOP){win();return}
+    say.className='';say.innerHTML=`<b>${CHEERS[picks%CHEERS.length]}</b> You’re on rung ${Math.floor(pos)} of ${TOP}.`;
+    choices.hidden=true;state='throw';setTimeout(deal,RM?300:650);
+  }else{
+    const floor=pos<1e-3;pos=Math.max(0,pos-1);
+    me.classList.add('bad');if(!floor)pop('−1','#ff6b5e');
+    say.className='bad';say.innerHTML=`<b>${floor?'Crutch.':'Crutch. Down one rung.'}</b> ${cur.why}`;
+    choices.hidden=true;reasonBox.hidden=false;state='reason';
+    $('goOn').focus({preventScroll:true});
+  }
+}
+function win(){
+  state='win';choices.hidden=true;reasonBox.hidden=true;
+  say.className='';say.innerHTML='<b>You reached me!</b>';
+  $('recap').textContent=`You picked coach ${coachPicks} times out of ${picks}.`;
+  setTimeout(()=>{$('win').hidden=false;$('winH').focus()},RM?0:700);
+}
+function start(){
+  pos=0;disp=0;picks=0;coachPicks=0;queue=[];cur=null;shownRung=-1;
+  $('intro').hidden=true;$('win').hidden=true;
+  say.className='';say.innerHTML='<b>Here comes one.</b> Which move is the coach?';
+  place();deal();
+}
+btn.forEach((b,i)=>b.onclick=()=>pick(i));
+$('goOn').onclick=()=>{say.className='';say.textContent=`Back to it. You’re on rung ${Math.floor(pos)} of ${TOP}.`;deal()};
+$('start').onclick=start;$('again').onclick=start;
+/* came from Canvas in this tab: go back there, so the page opens where they left it */
+['exit','backLink'].forEach(id=>$(id).addEventListener('click',e=>{if(window.top===window&&document.referrer.includes('instructure.com')&&history.length>1){e.preventDefault();history.back()}}));
+addEventListener('keydown',e=>{
+  if(state!=='choose'||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='1'){e.preventDefault();pick(0)}else if(e.key==='2'){e.preventDefault();pick(1)}
+});
+function tick(t){
+  const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(state==='choose'&&!calm.checked&&!document.hidden)pos=Math.max(0,pos-speed()*dt);
+  disp=RM?pos:disp+(pos-disp)*Math.min(1,dt*9);
+  place();
+  requestAnimationFrame(tick);
+}
+place();requestAnimationFrame(tick);
+$('start').focus({preventScroll:true});
+/* in Canvas this sits in an iframe: report height so the frame can grow */
+const post=()=>parent!==window&&parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(document.documentElement.scrollHeight)+8}),'*');
+new ResizeObserver(post).observe(document.body);
+}
+</script>
+</body>
+</html>
