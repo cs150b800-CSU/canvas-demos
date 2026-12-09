@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Semester of Meetings</title>
+<meta name="claude:search" content="An interactive fifteen-week timeline of an online intro Python course's live meetings. Required meetings stand out in solid green and optional ones fade back; a small green helper character steps through the four moments students act on, such as booking a walkthrough. Clicking any meeting shows how long it is, whether it is live or recorded and who is there, with a short note on what to do if you miss one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm planner for a first-time online student: what's required, what you book, what's optional.
+   IDEA: a semester wall planner. Fifteen week columns, meetings as pinned cards, the optional ones in pencil.
+   PICTURE: the timeline itself, with Pip above it flagging four moments with gold pins.
+   COLOUR and TYPE: course forest green leads, pale sage ground, gold for "you act here"; optional items dashed and faded. Fraunces titles, Atkinson Hyperlegible body.
+   LAYOUT: Pip strip, then the 15-week grid in three lanes; details open below. Under 640px the grid becomes a week-by-week list. */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1714);--card:light-dark(#eef3ef,#16211c);--edge:light-dark(#c9d6cc,#2e4038);--ink:light-dark(#18231f,#e7efe9);--muted:light-dark(#4f5e58,#a9bab1);--forest:light-dark(#1e4d2b,#5fbf83);--solid:light-dark(#1e4d2b,#2f7a4a);--solidink:#ffffff;--pine:#16614f;--gold:#f2c14e;--goldink:light-dark(#7a5600,#f2c14e);--panel:light-dark(#ffffff,#1c2a24);--focus:#0b6bcb;--opt:light-dark(#8a9a8f,#6d8077)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:transparent;color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+#root{padding:2px 2px 6px}
+h1{font:700 clamp(24px,3.4vw,34px)/1.1 Fraunces,Georgia,serif;color:var(--forest);margin:0 0 4px;text-wrap:balance}
+.lede{margin:0 0 14px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--edge);border-top:5px solid var(--forest);border-radius:10px;padding:14px 16px 16px}
+/* Pip strip */
+.pipstrip{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:end;margin-bottom:10px}
+.pip{all:unset;cursor:pointer;width:82px;height:66px;display:block;transform:translateY(4px)}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.bubble{position:relative;padding:10px 14px;border-radius:14px;border:2px solid var(--pine);background:var(--panel);margin-bottom:6px}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:16px;width:14px;height:14px;background:var(--panel);border-left:2px solid var(--pine);border-bottom:2px solid var(--pine);transform:rotate(45deg)}
+.who{font:600 15px Fraunces,Georgia,serif;color:var(--forest);display:flex;justify-content:space-between;gap:8px}
+.who small{font:13px "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
+.bh{margin:2px 0 0;font-weight:700}.bs{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.dots{display:flex;gap:5px;margin-right:auto}.dots i{width:8px;height:8px;border-radius:50%;background:var(--edge)}.dots i.on{background:var(--gold)}
+button.b{min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid var(--edge);background:var(--panel);color:var(--ink)}
+button.b.main{background:var(--pine);border-color:var(--pine);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:12px;border-radius:3px;display:inline-block}
+.sw.req{background:var(--solid)}.sw.opt{border:2px dashed var(--opt)}
+/* grid */
+.tl{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-auto-rows:auto;gap:6px 4px;position:relative}
+.wk{grid-row:1;text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding-bottom:4px;border-bottom:2px solid var(--edge)}
+.lane{grid-column:1/-1;font-size:13px;color:var(--muted);margin:6px 0 -2px}
+.ev{all:unset;box-sizing:border-box;position:relative;cursor:pointer;border-radius:8px;padding:7px 8px;font-size:13px;font-weight:700;line-height:1.25;min-height:48px;display:flex;flex-direction:column;justify-content:center;transition:transform .15s,box-shadow .15s}
+.ev .wl{display:none;font-weight:400;font-size:13px}
+.ev.req{background:var(--solid);color:var(--solidink);box-shadow:0 3px 10px rgba(30,77,43,.25)}
+.ev.opt{border:2px dashed var(--opt);color:var(--muted);background:transparent;opacity:.8}
+.ev.mark{background:transparent;border:2px solid var(--gold);color:var(--goldink)}
+.ev:hover{transform:translateY(-2px)}
+.ev:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ev[aria-expanded=true]{box-shadow:0 0 0 3px var(--gold)}
+.ev.opt[aria-expanded=true]{opacity:1}
+.ev.lit{animation:glow 1.4s ease-in-out 2}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(242,193,78,.7)}}
+.pin{position:absolute;top:-9px;right:-5px;width:20px;height:20px}
+.anytime{grid-column:1/-1}
+/* details */
+.det{margin-top:14px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:14px 16px;display:none}
+.det.show{display:block}
+.det h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0;color:var(--forest)}
+.det .meta{margin:2px 0 8px;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 8px;padding:0}
+.chips li{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--edge);background:var(--card)}
+.det p{margin:6px 0 0}
+.book{margin-top:10px;padding:8px 12px;border-radius:8px;background:light-dark(#fdf3dc,#2d2612);border:1px solid var(--gold);font-size:15px}
+.book b{color:var(--goldink)}
+.miss{margin-top:14px}
+.miss h3{font:700 17px Fraunces,Georgia,serif;margin:0 0 6px;color:var(--forest)}
+.miss ul{margin:0;padding-left:20px}.miss li{margin:3px 0}
+.foot{margin:12px 0 0;font-size:14px;color:var(--muted)}
+@media (max-width:640px){
+  .pipstrip{grid-template-columns:60px minmax(0,1fr)}.pip{width:56px;height:45px}
+  .tl{display:flex;flex-direction:column;gap:8px}
+  .wk,.lane{display:none}
+  .ev{min-height:52px;font-size:15px;padding:10px 12px}
+  .ev .wl{display:block}
+}
+@media (prefers-reduced-motion:reduce){.lid{animation:none}.ev{transition:none}.ev:hover{transform:none}.ev.lit{animation:none;box-shadow:0 0 0 4px var(--gold)}}
+</style>
+</head>
+<body>
+<div id="root">
+  <p class="lede">Click any meeting to see what it is.</p>
+  <div class="card">
+    <div class="pipstrip">
+      <button class="pip" id="pip" aria-label="Pip. Start the four moments again">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <path d="M60 22 Q58 10 64 4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+          <path fill="#f2c14e" d="M65 -4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+          <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+          <path d="M24 96 Q26 36 60 32 Q40 40 36 96Z" fill="#2a7d68" opacity=".7"/>
+          <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+          <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+          <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+          <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+          <path d="M52 74 Q60 81 68 74" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="33" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+        </svg>
+      </button>
+      <section class="bubble" aria-live="polite">
+        <div class="who">Pip <small id="count"></small></div>
+        <p class="bh" id="bh"></p>
+        <p class="bs" id="bs"></p>
+        <div class="row"><div class="dots" id="dots" aria-hidden="true"></div>
+          <button class="b" id="back">Back</button><button class="b main" id="next">Next</button></div>
+      </section>
+    </div>
+    <div class="legend">
+      <span><i class="sw req"></i>Required</span>
+      <span><i class="sw opt"></i>Optional</span>
+      <span><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f2c14e" stroke="#c99a1e"/><path d="M6 10.5l3 3 5-6" fill="none" stroke="#3b2a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You act here</span>
+    </div>
+    <div class="tl" id="tl" role="list"></div>
+    <div class="det" id="det" tabindex="-1" aria-live="polite"></div>
+    <div class="miss">
+      <h3>If you miss one</h3>
+      <ul>
+        <li><b>A lab:</b> post in your lab team's private channel on Teams as early as you can, so your team isn't waiting on you. Your four lowest lab scores are dropped, and you don't need to message your instructor.</li>
+        <li><b>A walkthrough slot:</b> your first miss can be rebooked without penalty.</li>
+        <li><b>Tech trouble getting in:</b> contact Get Help: Information Technology (970-491-7276) as soon as possible, and message your instructor on Teams.</li>
+      </ul>
+    </div>
+    <p class="foot">Every meeting is on Microsoft Teams, in your browser with your CSU account, except Cycle 2, which you record yourself.</p>
+  </div>
+</div>
+<script>
+{
+const BOOK_SCHED='Book it in the scheduler linked from its page. Each booking comes with its Teams link.';
+const EV=[
+ {id:'pick',kind:'mark',lane:2,c:[2,3],short:'Pick lab hour',wk:'Week 2',name:'Your team picks its lab hour',chips:['Lab team of 3–4'],text:'In Week 2 your lab team picks the hour for its weekly lab. Every lab from Week 3 to Week 15 happens at that hour.',act:'Your team decides this together.'},
+ {id:'lab',kind:'req',lane:2,c:[3,16],short:'Weekly lab, 1 hour, every week',wk:'Weeks 3–15',name:'Weekly lab',chips:['1 hour','Lab team of 3–4','On Teams'],text:'With your lab team, at the hour your team picks in Week 2. Attendance is recorded from the Teams meeting and counts toward Lab Participation, with your four lowest lab scores dropped.'},
+ {id:'trace',kind:'opt',lane:4,c:[4,5],short:'Trace clinics',wk:'Week 4',name:'Trace clinics',chips:['Optional','2 sessions','Recorded'],text:'Two sessions with worked examples. Recorded, so you can watch later.'},
+ {id:'c1',kind:'req',lane:3,c:[7,9],short:'Walkthrough Cycle 1',wk:'Weeks 7–8',name:'Walkthrough Cycle 1',chips:['12 min','With a UTA','Live, not recorded'],text:'Booking opens once you submit Mini-Project 1.',act:BOOK_SCHED},
+ {id:'dbg',kind:'opt',lane:4,c:[9,10],short:'Debug clinic',wk:'Week 9',name:'Debugging clinic',chips:['Optional','Thursday evening','Recorded'],text:'Thursday evening, after the gate: a UTA hunts bugs aloud using the log format.'},
+ {id:'c2',kind:'req',lane:3,c:[10,11],short:'Cycle 2 (recorded)',wk:'Week 10',name:'Walkthrough Cycle 2',chips:['You record it','Not a live meeting'],text:'Recorded on your own. Not a live meeting, and the one meeting that isn’t on Teams.'},
+ {id:'con',kind:'req',lane:3,c:[12,13],short:'Consult',wk:'Week 12',name:'Proposal consult',chips:['10 min','With a UTA','Live, or async by request'],text:'After you submit your proposal. Live, or asynchronous by request.',act:BOOK_SCHED},
+ {id:'cl',kind:'opt',lane:4,c:[14,15],short:'Project clinics',wk:'Week 14',name:'Project clinics',chips:['Optional','Not recorded'],text:'Tuesday, Thursday and Saturday evenings, or a bookable 15-minute one-to-one at another hour. You drive; UTAs never touch the keyboard. Not recorded, because your project is on screen.',note:'The one-to-one is booked in Microsoft Bookings.'},
+ {id:'fin',kind:'req',lane:3,c:[15,16],short:'Final presentation',wk:'Week 15',name:'Final presentation + Cycle 3',chips:['About 10 min','A UTA and another lab team','Live, not recorded'],text:'About 6 minutes, then Cycle 3. Wednesday to Friday, with a UTA and another lab team as your audience, in the block your team books. Lab 13, your dress rehearsal, comes first.',act:'Your team books its block in the scheduler linked from its page. Each booking comes with its Teams link.'},
+ {id:'hrs',kind:'opt',lane:5,c:[1,16],short:'Anytime: office hours with your instructor and UTA help hours',wk:'Anytime',name:'Office hours and UTA help hours',chips:['Optional','On Teams'],text:'Office hours with your instructor and UTA help hours, on Teams, whenever they’re offered.'}
+];
+const ACT=['pick','c1','con','fin'];
+const STOPS=[
+ {id:'pick',h:'Week 2: your team picks its lab hour.',s:'That hour holds every weekly lab from Week 3 to Week 15.'},
+ {id:'c1',h:'Weeks 7–8: you book Walkthrough Cycle 1.',s:'Nobody books it for you. Booking opens once you submit Mini-Project 1.'},
+ {id:'con',h:'Week 12: you book your proposal consult.',s:'Ten minutes with a UTA, after you submit your proposal.'},
+ {id:'fin',h:'Week 15: your team books its presentation block.',s:'Wednesday to Friday. Lab 13 is your dress rehearsal first.'}
+];
+const PINSVG='<svg class="pin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f2c14e" stroke="#c99a1e"/><path d="M6 10.5l3 3 5-6" fill="none" stroke="#3b2a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const $=id=>document.getElementById(id);
+const tl=$('tl'),det=$('det');
+let html='';
+for(let w=1;w<=15;w++)html+=`<div class="wk" aria-hidden="true">${w}</div>`;
+html+='<div class="lane" style="grid-row:2" aria-hidden="true">Every week</div>';
+html+=EV.map(e=>{
+  const row=e.lane===2?3:e.lane===3?5:e.lane===4?7:9;
+  return `<button class="ev ${e.kind}" role="listitem" id="ev-${e.id}" data-id="${e.id}" aria-expanded="false" aria-controls="det" style="grid-column:${e.c[0]}/${e.c[1]};grid-row:${row}"><span class="wl">${e.wk}</span>${e.short}${ACT.includes(e.id)?PINSVG+'<span class="sr" style="position:absolute;left:-9999px"> (you act here)</span>':''}</button>`}).join('');
+html+='<div class="lane" style="grid-row:4" aria-hidden="true">Required meetings</div><div class="lane" style="grid-row:6" aria-hidden="true">Optional</div><div class="lane" style="grid-row:8" aria-hidden="true">Any week</div>';
+tl.innerHTML=html;
+const btns=[...tl.querySelectorAll('.ev')];
+function open(id,quiet){
+  const e=EV.find(x=>x.id===id);
+  btns.forEach(b=>b.setAttribute('aria-expanded',b.dataset.id===id));
+  det.className='det show';
+  det.innerHTML=`<h2>${e.name}</h2><p class="meta">${e.wk} · ${e.kind==='req'?'Required':e.kind==='opt'?'Optional':'Before labs start'}</p><ul class="chips">${e.chips.map(c=>`<li>${c}</li>`).join('')}</ul><p>${e.text}</p>${e.note?`<p>${e.note}</p>`:''}${e.act?`<div class="book"><b>You act here.</b> ${e.act}</div>`:''}`;
+  if(!quiet)det.focus({preventScroll:true});
+  resize();
+}
+btns.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-expanded')==='true';if(on){b.setAttribute('aria-expanded','false');det.className='det';det.innerHTML='';resize()}else open(b.dataset.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&det.classList.contains('show')){const b=btns.find(x=>x.getAttribute('aria-expanded')==='true');det.className='det';det.innerHTML='';btns.forEach(x=>x.setAttribute('aria-expanded','false'));if(b)b.focus();resize()}});
+/* Pip */
+const bh=$('bh'),bs=$('bs'),count=$('count'),dots=$('dots'),back=$('back'),next=$('next');
+dots.innerHTML=STOPS.map(()=>'<i></i>').join('');
+let i=-1;
+function intro(){i=-1;bh.textContent='Four moments to put on your calendar.';bs.textContent='Most meetings just happen. These four need you or your team to act. Want the tour?';count.textContent='';[...dots.children].forEach(d=>d.classList.remove('on'));back.disabled=true;next.textContent='Show me';btns.forEach(b=>b.classList.remove('lit'))}
+function stop(){
+  const st=STOPS[i];bh.textContent=st.h;bs.textContent=st.s;count.textContent=`${i+1} of ${STOPS.length}`;
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));back.disabled=false;next.textContent=i===STOPS.length-1?'Got it':'Next';
+  btns.forEach(b=>b.classList.remove('lit'));const b=$('ev-'+st.id);void b.offsetWidth;b.classList.add('lit');open(st.id,true);
+}
+function done(){i=STOPS.length;bh.textContent='That’s it. Everything else on the timeline just happens.';bs.textContent='The faded ones are optional. Click me any time to see the four again.';count.textContent='';[...dots.children].forEach(d=>d.classList.remove('on'));back.disabled=false;next.textContent='Start over';btns.forEach(b=>b.classList.remove('lit'))}
+next.addEventListener('click',()=>{if(i>=STOPS.length){intro();i=0;stop()}else if(i===STOPS.length-1)done();else{i++;stop()}});
+back.addEventListener('click',()=>{if(i>=STOPS.length){i=STOPS.length-1;stop()}else if(i>0){i--;stop()}else intro()});
+$('pip').addEventListener('click',()=>{intro();i=0;stop()});
+intro();
+/* grow a host frame to fit, if embedded */
+const root=$('root');let lastH=0;
+function resize(){const h=Math.ceil(root.getBoundingClientRect().height)+6;if(Math.abs(h-lastH)<3)return;lastH=h;try{if(parent!==window)parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:h}),'*')}catch(e){}}
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(root);
+resize();
+}
+</script>
+</body>
+</html>
