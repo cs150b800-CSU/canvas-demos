@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip on the two kinds of deadlines</title>
+<meta name="claude:search" content="A small panel that sits inside the deadlines section of an intro Python course page. A little round green helper character peeks up from the bottom and, in two short steps, explains the difference between gates with no late window and work with an available-until window. Built to be embedded in a learning management system page with an iframe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quick aside from a friendly guide, two short points, never a lecture.
+   IDEA: a small helper tucked inside one box of the page, speaking to that box only.
+   PICTURE: little Pip at the left, rising from the bottom edge of a small card, with one speech bubble.
+   COLOUR and TYPE: a light card that sits inside the host box (#ffffff around it), pine green Pip and gold step dots; Fraunces for Pip's name, Atkinson Hyperlegible body.
+   LAYOUT: one strip about 200px tall: Pip left, bubble right; stacks tighter on phones. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#18231f;--muted:#4f5e58;--line:#c9d6cc;--card:#f4f8f5;--gold:#f2c14e;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#ffffff;color:var(--ink);font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
+.wrap{position:relative;min-height:100%;display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px;align-items:end;padding:10px 12px 0;border:2px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.pipbox{position:relative;align-self:end;height:70px}
+.pip{all:unset;pointer-events:auto;position:absolute;left:2px;bottom:0;width:82px;height:66px;cursor:pointer;transform:translateY(105%);transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+.wrap.up .pip{transform:translateY(4px)}
+.pip:hover{transform:translateY(0)}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.bubble{position:relative;align-self:center;margin:0 0 10px;padding:10px 14px 8px;border-radius:14px;border:2px solid var(--pine2);background:#fff;box-shadow:0 6px 16px rgba(15,74,60,.12);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.wrap.talk .bubble{opacity:1;transform:none}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:18px;width:14px;height:14px;background:#fff;border-left:2px solid var(--pine2);border-bottom:2px solid var(--pine2);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:15px;color:var(--pine2);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.who small{font:13px "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
+.head{margin:2px 0 1px;font-weight:700}
+.body{margin:0}
+.look{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.look b{color:var(--pine2)}
+.row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.dots{display:flex;gap:5px;margin-right:auto}
+.dots i{width:8px;height:8px;border-radius:50%;background:#d8e3dd}
+.dots i.on{background:var(--gold);box-shadow:0 0 0 2px #e3ad2b inset}
+button.b{min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid #d8e3dd;background:#fff;color:var(--ink)}
+button.b.main{background:var(--pine2);border-color:var(--pine2);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button.b:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:480px){
+  .wrap{grid-template-columns:60px minmax(0,1fr);padding:8px 8px 0}
+  .pip{width:56px;height:45px}.pipbox{height:48px}
+  .bubble{padding:9px 10px 7px}}
+@media (prefers-reduced-motion:reduce){
+  .pip{transition:opacity .3s;transform:translateY(4px);opacity:0}.wrap.up .pip{opacity:1}
+  .lid,.ant{animation:none}.bubble{transition:opacity .3s;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="pipbox">
+    <button class="pip" id="pip" aria-label="Pip. Hear this again">
+      <svg viewBox="0 0 120 96" aria-hidden="true">
+        <g class="ant"><path d="M60 22 Q58 10 64 4" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+          <path fill="#f2c14e" d="M65 -4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+        <path d="M14 96 Q14 22 60 22 Q106 22 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 36 60 32 Q40 40 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+        <path d="M52 74 Q60 81 68 74" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="33" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="72" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+        <rect x="2" y="86" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+        <rect x="92" y="86" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+  <section class="bubble" aria-labelledby="h" aria-live="polite">
+    <div class="who">Pip <small id="count"></small></div>
+    <p class="head" id="h"></p>
+    <p class="body" id="say"></p>
+    <p class="look" id="look"></p>
+    <div class="row">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <button class="b" id="back">Back</button>
+      <button class="b main" id="next">Next</button>
+    </div>
+  </section>
+</div>
+<script>
+{
+const stops=[{"h": "Gates close Wednesday night, with no late window.", "s": "They're the part you do before writing code, so they have to come first. Labs, scheduled sessions and your final project package have no window either.", "l": "<b>Look for:</b> the 🛑 card."}, {"h": "Most other work gets about 3 extra days.", "s": "Work turned in during the available-until window counts exactly as on time, with no email needed. When it closes, it's closed for good.", "l": "<b>Look for:</b> the 🛟 card."}];
+const fin={"h": "Plan for the due date.", "s": "Keep the window as your safety net. Click me any time to hear this again."};
+const KEY='pipDeadlinesSeen';
+const $=id=>document.getElementById(id);
+const wrap=$('wrap'),h=$('h'),say=$('say'),look=$('look'),count=$('count'),dots=$('dots'),back=$('back'),next=$('next'),pip=$('pip');
+dots.innerHTML=stops.map(()=>'<i></i>').join('');
+let i=0;
+function render(){
+  const st=stops[i];h.textContent=st.h;say.textContent=st.s;look.innerHTML=st.l||'';look.hidden=!st.l;
+  count.textContent=`${i+1} of ${stops.length}`;
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  back.hidden=false;next.hidden=false;back.disabled=i===0;next.textContent=i===stops.length-1?'Got it':'Next';
+}
+function done(){
+  h.textContent=fin.h;say.textContent=fin.s;look.hidden=true;count.textContent='';
+  [...dots.children].forEach(d=>d.classList.remove('on'));back.hidden=true;next.hidden=true;
+  try{localStorage.setItem(KEY,'1')}catch(e){}
+}
+function restart(){i=0;render();next.focus()}
+next.addEventListener('click',()=>{if(i===stops.length-1)done();else{i++;render()}});
+back.addEventListener('click',()=>{if(i>0){i--;render()}});
+pip.addEventListener('click',restart);
+document.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='ArrowRight'&&!next.hidden)next.click();if(e.key==='ArrowLeft'&&!back.hidden)back.click()});
+let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
+render();if(seen)done();
+let shown=false;
+function show(){if(shown)return;shown=true;setTimeout(()=>wrap.classList.add('up'),150);setTimeout(()=>wrap.classList.add('talk'),600)}
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){show();io.disconnect()}},{threshold:.5});
+  io.observe(wrap);setTimeout(show,6000);
+}else show();
+}
+</script>
+</body>
+</html>
