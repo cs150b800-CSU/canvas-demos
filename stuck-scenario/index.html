@@ -163,7 +163,7 @@ function pick(k,focusOut){
   btns.forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-pressed',on);b.querySelector('.tried').textContent=tried.has(b.dataset.k)?'✓ tried':''});
   card.classList.remove('worried');
   head.textContent=o.head;
-  say.textContent=tried.size===3?o.say+' You’ve seen all three now. The first one is always the best.':o.say;
+  say.textContent=tried.size===3?o.say+' You’ve seen all three now. The Stuck Protocol is here to protect you from making an academic integrity violation during a late-night panic.':o.say;
   face(o.smile);
   out.className='out show '+o.cls;out.innerHTML=o.html;
   out.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.go,true)));
