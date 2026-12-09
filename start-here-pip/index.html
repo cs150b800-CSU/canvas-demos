@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip: Start here</title>
+<meta name="claude:search" content="A small transparent strip for an intro Python course assignment page. A round green helper character holding a little Start here sign peeks up beside the due date. Clicking him steps through three short speech bubbles giving the order of the assignment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Pip as a calm guide for a stressed first-timer, three bubbles then gone.
+   PICTURE: Pip peeks up beside the due date holding a small cream "Start here" sign on a stick; bubble opens to his left.
+   COLOUR and TYPE: pine green Pip, cream sign, gold antenna star; Fraunces for the speaker, Atkinson Hyperlegible for the lines. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#18231f;--muted:#4f5e58;--line:#9cc2b4;--gold:#f2c14e;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.strip{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;padding:6px 18px 0 6px;min-height:104px}
+.hang{position:relative;width:150px;height:100px;flex:none;overflow:hidden}
+.pip{all:unset;position:absolute;left:0;bottom:0;width:150px;height:100px;cursor:pointer;transform:translateY(100%);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.strip.up .pip{transform:translateY(6px);animation:bob 3.2s ease-in-out .8s infinite}
+@keyframes bob{0%,100%{transform:translateY(6px)}50%{transform:translateY(1px)}}
+.pip:hover{animation-play-state:paused}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:12px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.sign{transform-box:fill-box;transform-origin:bottom center;animation:wave 2.6s ease-in-out infinite 1s}
+@keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.bubble{position:relative;align-self:flex-end;margin-bottom:12px;max-width:min(520px,calc(100% - 168px));padding:9px 14px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;box-shadow:0 6px 16px rgba(15,74,60,.12)}
+.bubble[hidden]{display:none}
+.bubble::after{content:"";position:absolute;right:-9px;bottom:18px;width:14px;height:14px;background:#fff;border-right:2px solid var(--line);border-top:2px solid var(--line);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:14px;color:var(--pine)}
+.line{margin:2px 0 8px;font-size:15px}
+.ctl{display:flex;align-items:center;gap:8px}
+.count{font-size:12px;color:var(--muted);margin-right:auto}
+button.b{min-height:36px;min-width:44px;padding:0 14px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid var(--pine2);background:var(--pine2);color:#fff}
+button.b.ghost{background:#fff;color:var(--ink);border-color:#cfd9d3}
+button.b:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:520px){
+  .strip{flex-direction:column;align-items:flex-end;padding-right:8px}
+  .bubble{max-width:100%;margin-bottom:6px;order:-1}
+  .bubble::after{right:52px;bottom:-9px;transform:rotate(135deg)}}
+@media (prefers-reduced-motion:reduce){
+  .pip{transition:opacity .3s;transform:translateY(6px);opacity:0}
+  .strip.up .pip{opacity:1;animation:none}
+  .lid,.ant,.sign{animation:none}}
+</style>
+</head>
+<body>
+<div class="strip" id="strip">
+  <section class="bubble" id="bubble" hidden aria-live="polite">
+    <div class="who">Pip</div>
+    <p class="line" id="line"></p>
+    <div class="ctl">
+      <span class="count" id="count"></span>
+      <button class="b ghost" id="close">Close</button>
+      <button class="b" id="next">Next</button>
+    </div>
+  </section>
+  <div class="hang">
+    <button class="pip" id="pip" aria-label="Pip holding a Start here sign. Click for the steps in order." aria-expanded="false" aria-controls="bubble">
+      <svg viewBox="-6 -14 150 110" aria-hidden="true">
+        <!-- antenna -->
+        <g class="ant"><path d="M60 24 Q58 10 64 2" fill="none" stroke="#0f4a3c" stroke-width="3" stroke-linecap="round"/>
+          <path fill="#f2c14e" d="M65 -6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+        <!-- body -->
+        <path d="M14 96 Q14 24 60 24 Q106 24 106 96Z" fill="#16614f"/>
+        <path d="M24 96 Q26 42 60 36 Q40 46 36 96Z" fill="#2a7d68" opacity=".7"/>
+        <!-- face -->
+        <ellipse cx="44" cy="56" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#fff"/>
+        <circle cx="46" cy="58" r="5.5" fill="#10201b"/><circle cx="78" cy="58" r="5.5" fill="#10201b"/>
+        <circle cx="48" cy="55.5" r="1.8" fill="#fff"/><circle cx="80" cy="55.5" r="1.8" fill="#fff"/>
+        <ellipse class="lid" cx="44" cy="56" rx="10.5" ry="12.5" fill="#16614f"/><ellipse class="lid" cx="76" cy="56" rx="10.5" ry="12.5" fill="#16614f"/>
+        <path d="M50 73 Q60 82 70 73" fill="none" stroke="#10201b" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="33" cy="70" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/><ellipse cx="87" cy="70" rx="6" ry="3.5" fill="#f2c14e" opacity=".5"/>
+        <!-- left hand on the edge -->
+        <rect x="2" y="88" width="24" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+        <!-- Start here sign on a stick, held in the right hand -->
+        <g class="sign">
+          <rect x="114" y="34" width="4" height="56" rx="2" fill="#b89f6a"/>
+          <rect x="90" y="8" width="52" height="30" rx="5" fill="#fffaf0" stroke="#0f4a3c" stroke-width="2.5"/>
+          <text x="116" y="21" text-anchor="middle" font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-weight="700" font-size="10.5" fill="#0f4a3c">Start</text>
+          <text x="116" y="33" text-anchor="middle" font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-weight="700" font-size="10.5" fill="#0f4a3c">here</text>
+        </g>
+        <rect x="102" y="74" width="26" height="12" rx="6" fill="#16614f" stroke="#0f4a3c" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+{
+const LINES=[
+ "Start here! Open your 1a predictions and keep them beside you. Then open the 1b Fix zyLab and run all eight programs.",
+ "Every time an output surprises you, write down the rule behind it. That's your surprise log, and it goes in the text box on this page.",
+ "Then pick P6 or P7 to explain, and fix both in the lab. One step at a time, you've got this."
+];
+const $=id=>document.getElementById(id);
+const strip=$('strip'),bubble=$('bubble'),line=$('line'),count=$('count'),next=$('next'),close=$('close'),pip=$('pip');
+let i=0;
+function show(n){i=n;line.textContent=LINES[i];count.textContent=(i+1)+' of '+LINES.length;next.textContent=i<LINES.length-1?'Next':'Start over';size()}
+function open(){bubble.hidden=false;strip.classList.add('open');pip.setAttribute('aria-expanded','true');show(0);next.focus()}
+function shut(){bubble.hidden=true;strip.classList.remove('open');pip.setAttribute('aria-expanded','false');size();pip.focus()}
+pip.addEventListener('click',()=>{if(bubble.hidden)open();else shut()});
+next.addEventListener('click',()=>show((i+1)%LINES.length));
+close.addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bubble.hidden)shut()});
+let up=false;
+function rise(){if(up)return;up=true;setTimeout(()=>strip.classList.add('up'),200)}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){rise();io.disconnect()}},{threshold:.5});io.observe(strip);setTimeout(rise,5000)}else rise();
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(strip.getBoundingClientRect().height)}),'*')}catch(e){}}
+new ResizeObserver(size).observe(strip);
+}
+</script>
+</body>
+</html>
