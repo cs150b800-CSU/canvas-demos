@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Binary Realm · CS 150B</title>
+<meta name="claude:search" content="A full-screen portal page for an intro Python course. It opens on a copy of the course banner, which bursts into a storm of zeroes and ones, then lands in a dark realm with three short screens for first-time coders: computers are built from on/off switches written 1 and 0; why two states are reliable even with electrical noise; and type your initial to see it in binary. A button returns to the course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly guide on the first day of a coding course: plain, a little wonder, no jargon left unexplained.
+   IDEA: the course banner the student just clicked breaks apart into the ones and zeroes it is really made of.
+   PICTURE: grey banner with heavy black condensed type (like the course gif) bursting into green and gold digits; a dark field with drifting digits; one glowing panel.
+   COLOUR and TYPE: banner grey and black, then near-black pine with signal green and gold; Oswald for headings (echoes the banner), Atkinson Hyperlegible body, JetBrains Mono for bits.
+   LAYOUT: full screen; banner centred, then one panel at a time with Back/Next; Back to the course always top-right. */
+:root{--night:#06140f;--pine:#0f3324;--green:#4ee39a;--gold:#f2c14e;--paper:#eef5f0;--muted:#a9c3b6;--focus:#ffd76a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#c9cbce;color:var(--paper);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:hidden;transition:background 1.2s ease}
+body.realm{background:var(--night)}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* the banner, rebuilt in type so it can break apart */
+.banner{position:fixed;inset:0;display:grid;place-items:center;z-index:2;transition:opacity .6s}
+.banner .card{width:min(92vw,920px);aspect-ratio:3.3/1;background:linear-gradient(120deg,#9fa3a8 0%,#d9dbdd 45%,#eceded 70%,#c4c7ca 100%);padding:3.2% 4% 2.4%;display:flex;flex-direction:column;justify-content:center;color:#0d0d0d;font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.02;box-shadow:0 20px 60px rgba(0,0,0,.25);transition:background .8s,box-shadow .8s}
+.banner .l1{font-size:min(9.6vw,88px)}
+.banner .l2{font-size:min(6.9vw,64px)}
+.banner .l3{align-self:flex-end;font-size:min(2.9vw,27px);margin-top:.2em}
+.banner .ch{display:inline-block;white-space:pre;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,filter .9s}
+.banner.burst .card{background:transparent;box-shadow:none}
+.banner.burst .ch{opacity:0;filter:blur(6px)}
+.banner.gone{opacity:0;visibility:hidden}
+.cue{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:3;color:#2b2b2b;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+body.realm .cue{display:none}
+/* the realm */
+.top{position:fixed;top:14px;right:16px;z-index:5;display:flex;gap:10px;opacity:0;transition:opacity .6s .4s}
+body.realm .top{opacity:1}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(6,20,15,.75);color:var(--paper);border:2px solid var(--green);font-weight:700;font-size:16px;text-decoration:none;backdrop-filter:blur(4px)}
+.home:hover{background:var(--green);color:var(--night)}
+.home:focus-visible,button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main{position:relative;z-index:4;min-height:100%;display:grid;place-items:center;padding:84px 16px 40px;opacity:0;transform:translateY(16px);transition:opacity .8s .2s,transform .8s .2s;visibility:hidden}
+body.realm main{opacity:1;transform:none;visibility:visible}
+.panel{width:min(100%,700px);background:linear-gradient(180deg,rgba(15,51,36,.92),rgba(6,20,15,.94));border:1px solid rgba(78,227,154,.45);border-radius:20px;padding:28px 30px 22px;box-shadow:0 0 0 1px rgba(78,227,154,.08),0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(78,227,154,.12)}
+.kicker{font:700 13px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 6px;display:flex;justify-content:space-between;gap:12px}
+h1{font:700 clamp(30px,5vw,44px)/1.1 Oswald,Impact,sans-serif;margin:0 0 12px;color:#fff;letter-spacing:.01em}
+.panel p{margin:0 0 12px}
+.panel p.small{font-size:16px;color:var(--muted)}
+b.g{color:var(--green)}b.y{color:var(--gold)}
+.bits{font:700 1em "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--green)}
+/* switches */
+.switches{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;width:54px;height:76px;border-radius:12px;border:2px solid rgba(78,227,154,.35);background:#0a2219;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0 6px;font:700 22px "JetBrains Mono",monospace;color:var(--muted);transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.sw .led{width:18px;height:18px;border-radius:50%;background:#1d3a2e;transition:background .2s,box-shadow .2s}
+.sw[aria-checked="true"]{border-color:var(--green);color:#fff;background:#0f3a28}
+.sw[aria-checked="true"] .led{background:var(--green);box-shadow:0 0 14px var(--green)}
+.sw.static{cursor:default}
+.readout{font-size:16px;color:var(--muted);margin:6px 0 12px}
+/* signal */
+.sig{width:100%;height:auto;display:block;margin:6px 0 4px;background:#081d15;border-radius:12px;border:1px solid rgba(78,227,154,.25)}
+.sig text{font:600 12px "Atkinson Hyperlegible",sans-serif;fill:var(--muted)}
+.sig .bit{font:700 18px "JetBrains Mono",monospace;fill:var(--gold)}
+/* initial */
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0 6px}
+label.lab{font-weight:700}
+input.init{width:72px;height:60px;border-radius:12px;border:2px solid var(--green);background:#0a2219;color:#fff;text-align:center;font:700 34px Oswald,sans-serif}
+.code{font-size:16px;color:var(--muted)}
+.code .big{font:700 20px "JetBrains Mono",monospace;color:#fff}
+/* nav */
+.nav{display:flex;align-items:center;gap:10px;margin-top:18px}
+.dots{display:flex;gap:7px;margin-right:auto}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(169,195,182,.35)}
+.dots i.on{background:var(--gold);box-shadow:0 0 10px rgba(242,193,78,.6)}
+button.b{min-height:46px;padding:0 20px;border-radius:999px;font:700 16px "Atkinson Hyperlegible",sans-serif;cursor:pointer;border:2px solid rgba(169,195,182,.5);background:transparent;color:var(--paper)}
+button.b.main{background:var(--green);border-color:var(--green);color:var(--night)}
+button.b:disabled{opacity:.35;cursor:default}
+a.b{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font:700 16px "Atkinson Hyperlegible",sans-serif;background:var(--green);color:var(--night);text-decoration:none}
+a.b:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){body{font-size:17px}.panel{padding:22px 18px 18px}.sw{width:38px;height:62px;font-size:18px}.sw .led{width:14px;height:14px}.home{font-size:15px;padding:0 14px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="banner" id="banner" aria-hidden="true">
+  <div class="card" id="card">
+    <div class="l1" data-split>CS 150B</div>
+    <div class="l2" data-split>Culture and Coding: Python</div>
+    <div class="l3" data-split>GT-AH3</div>
+  </div>
+</div>
+<p class="cue" id="cue" aria-hidden="true">Opening the portal…</p>
+<div class="top"><a class="home" id="home" href="https://colostate.instructure.com/courses/233296">← Back to the course</a></div>
+<main id="main" aria-live="polite">
+  <section class="panel" aria-labelledby="h">
+    <p class="kicker"><span>The binary realm</span><span id="count"></span></p>
+    <h1 id="h" tabindex="-1"></h1>
+    <div id="body"></div>
+    <div class="nav">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <button class="b" id="back">Back</button>
+      <button class="b main" id="next">Next</button>
+    </div>
+  </section>
+</main>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const home=$('home');
+// Back to the course: if we came from Canvas, step back in history so the page is just as the student left it.
+home.addEventListener('click',e=>{if(document.referrer.includes('instructure.com')&&history.length>1){e.preventDefault();history.back()}});
+
+/* ---------- the banner bursts into bits ---------- */
+document.querySelectorAll('[data-split]').forEach(el=>{el.innerHTML=[...el.textContent].map(c=>`<span class="ch">${c===' '?' ':c}</span>`).join('')});
+const sky=$('sky'),ctx=sky.getContext('2d');let W=0,H=0,dpr=1;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;sky.width=W*dpr;sky.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+size();addEventListener('resize',size);
+const parts=[];const drift=[];
+function burst(){
+  const cx=W/2,cy=H/2;
+  document.querySelectorAll('.ch').forEach(s=>{
+    const r=s.getBoundingClientRect();if(!r.width)return;const fs=parseFloat(getComputedStyle(s).fontSize);
+    const n=Math.max(4,Math.round(fs/6));
+    for(let k=0;k<n;k++){
+      const x=r.left+Math.random()*r.width,y=r.top+Math.random()*r.height;
+      const a=Math.atan2(y-cy,x-cx)+(Math.random()-.5)*1.2,sp=4+Math.random()*14;
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,ch:Math.random()<.5?'0':'1',size:Math.max(12,fs*(.25+Math.random()*.4)),life:1,decay:.006+Math.random()*.012,rot:(Math.random()-.5)*.3,col:Math.random()<.2?'#f2c14e':Math.random()<.5?'#4ee39a':'#1b1b1b'});
+    }
+  });
+}
+function seedDrift(){drift.length=0;const n=Math.round(W*H/16000);for(let i=0;i<n;i++)drift.push({x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.5,ch:Math.random()<.5?'0':'1',size:12+Math.random()*16,a:.06+Math.random()*.16,flip:Math.random()*400})}
+let t0=0;
+function frame(t){
+  ctx.clearRect(0,0,W,H);
+  for(const d of drift){d.y-=d.v;if(d.y<-30){d.y=H+20;d.x=Math.random()*W}if(--d.flip<0){d.ch=d.ch==='0'?'1':'0';d.flip=200+Math.random()*400}
+    ctx.globalAlpha=d.a;ctx.fillStyle='#4ee39a';ctx.font=`700 ${d.size}px "JetBrains Mono",monospace`;ctx.fillText(d.ch,d.x,d.y)}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.965;p.vy*=.965;p.life-=p.decay;
+    if(p.life<=0){parts.splice(i,1);continue}
+    if(p.col==='#1b1b1b'&&p.life<.85)p.col='#4ee39a';
+    ctx.globalAlpha=Math.min(1,p.life*1.4);ctx.fillStyle=p.col;ctx.font=`700 ${p.size}px "JetBrains Mono",monospace`;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*(1-p.life)*3);ctx.fillText(p.ch,0,0);ctx.restore()}
+  ctx.globalAlpha=1;requestAnimationFrame(frame);
+}
+function enter(){
+  document.body.classList.add('realm');seedDrift();
+  if(reduce){$('banner').classList.add('gone');show(0,false);return}
+  burst();$('banner').classList.add('burst');
+  setTimeout(()=>$('banner').classList.add('gone'),900);
+  setTimeout(()=>show(0,false),700);
+}
+if(!reduce)requestAnimationFrame(frame);
+else{size();seedDrift();(function still(){ctx.clearRect(0,0,W,H);for(const d of drift){ctx.globalAlpha=d.a;ctx.fillStyle='#4ee39a';ctx.font=`700 ${d.size}px "JetBrains Mono",monospace`;ctx.fillText(d.ch,d.x,d.y)}})()}
+// start once fonts are in, so the banner looks right before it breaks
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(enter,reduce?0:1100));
+
+/* ---------- the three screens ---------- */
+const switchHTML=(bits,live)=>`<div class="switches" role="group" aria-label="Eight switches">${[...bits].map((b,i)=>`<button class="sw${live?'':' static'}" role="switch" aria-checked="${b==='1'}" aria-label="Switch ${i+1}" ${live?'':'tabindex="-1" disabled'}><span class="led"></span><span class="v">${b}</span></button>`).join('')}</div>`;
+const screens=[
+ {h:'Everything is switches.',html:`<p>Your laptop, your phone, even the Canvas page you just left: deep down, each one is built from billions of tiny electronic switches called <b class="g">transistors</b>.</p><p>Each switch can only be <b class="y">off</b> or <b class="y">on</b>. We write off as <span class="bits">0</span> and on as <span class="bits">1</span>. One 0 or 1 is called a <b class="g">bit</b>.</p>${switchHTML('00101101',true)}<p class="readout">Flip a few. These eight switches say <span class="bits" id="ro">00101101</span>.</p>`,init(){
+   const sws=[...document.querySelectorAll('#body .sw')];const ro=$('ro');
+   sws.forEach(s=>s.addEventListener('click',()=>{s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');s.querySelector('.v').textContent=s.getAttribute('aria-checked')==='true'?'1':'0';ro.textContent=sws.map(x=>x.querySelector('.v').textContent).join('')}))}},
+ {h:'Why only two?',html:`<p>The electricity in a wire is never perfectly steady. Tiny bits of <b class="g">noise</b> nudge it up and down all the time.</p><svg class="sig" id="sig" viewBox="0 0 640 190" role="img" aria-label="A wobbly signal that swings between high and low. A dashed line marks the middle. Every high stretch reads as 1 and every low stretch reads as 0, even while the signal wobbles."></svg><p>With just two states, the computer only has to ask one easy question: <b class="y">is it high or low?</b> A little wobble doesn't change the answer, so the bits stay correct.</p><p class="small">Two-state switches are also simple, which means they can be made tiny, cheap and very fast. That's how billions of them fit on one chip.</p>`,init(){
+   const svg=$('sig');const pattern='10110010';const seg=640/pattern.length;let alive=true;
+   function draw(){if(!alive||!document.body.contains(svg))return;
+     let d='';const hi=45,lo=125;
+     for(let i=0;i<=320;i++){const x=i*2;const b=pattern[Math.min(pattern.length-1,Math.floor(x/seg))]==='1';const n=(Math.random()-.5)*22+Math.sin(x/9+performance.now()/300)*6;d+=(i?'L':'M')+x+' '+((b?hi:lo)+n).toFixed(1)}
+     svg.innerHTML=`<text x="8" y="18">high</text><text x="8" y="182">low</text><line x1="0" y1="85" x2="640" y2="85" stroke="#f2c14e" stroke-dasharray="6 6" stroke-width="2" opacity=".7"/><text x="520" y="78">the middle line</text><path d="${d}" fill="none" stroke="#4ee39a" stroke-width="3" stroke-linejoin="round"/>`+[...pattern].map((b,i)=>`<text class="bit" x="${i*seg+seg/2-6}" y="${b==='1'?30:150}">${b}</text>`).join('');
+     if(!reduce)setTimeout(draw,140)}
+   draw();return()=>{alive=false}}},
+ {h:'Here’s your initial in binary.',html:`<p>Every letter you type is stored as a number, and every number is stored as switches. Try it.</p><div class="row"><label class="lab" for="ini">Your first initial</label><input class="init" id="ini" maxlength="2" value="E" autocomplete="off" spellcheck="false"></div><div id="out"></div><p class="small">Everything you write in this course, every name, number and line of Python, ends up as patterns like these.</p>`,init(){
+   const ini=$('ini'),out=$('out');
+   function upd(){const c=[...ini.value.trim()][0];if(!c){out.innerHTML='<p class="code">Type a letter to see its switches.</p>';return}
+     const bytes=[...new TextEncoder().encode(c)];const cp=c.codePointAt(0);
+     out.innerHTML=`<p class="code">The letter <span class="big">${c.replace(/[<&]/g,'')}</span> is number <span class="big">${cp}</span>, which in binary is ${bytes.map(b=>`<span class="big">${b.toString(2).padStart(8,'0')}</span>`).join(' ')}.</p>`+bytes.map(b=>switchHTML(b.toString(2).padStart(8,'0'),false)).join('')+(bytes.length>1?'<p class="small">This character needs more than one group of eight switches.</p>':'')}
+   ini.addEventListener('input',upd);upd();ini.select()}}];
+const h=$('h'),body=$('body'),count=$('count'),dots=$('dots'),back=$('back'),next=$('next');
+dots.innerHTML=screens.map(()=>'<i></i>').join('');
+let i=0,cleanup=null;
+function show(k,focus){
+  if(cleanup){cleanup();cleanup=null}
+  i=k;const s=screens[k];h.textContent=s.h;body.innerHTML=s.html;count.textContent=`${k+1} of ${screens.length}`;
+  [...dots.children].forEach((d,n)=>d.classList.toggle('on',n===k));
+  back.disabled=k===0;
+  if(k===screens.length-1){next.textContent='Back to the course'}else next.textContent='Next';
+  cleanup=s.init()||null;
+  if(focus)h.focus();
+}
+next.addEventListener('click',()=>{if(i===screens.length-1)home.click();else show(i+1,true)});
+back.addEventListener('click',()=>{if(i>0)show(i-1,true)});
+}
+</script>
+</body>
+</html>
