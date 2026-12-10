@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip: Got nothing is right on Wednesday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Assignment 3a: a little doctest screen full of "Got nothing", with Duck Pip beside it saying that's right on Wednesday. */
+:root{color-scheme:light;--pine:#0f4a3c;--ink:#18231f;--line:#c9d6cc;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.stage{display:flex;align-items:flex-end;gap:10px;padding:6px 4px 4px;min-height:200px}
+.term{flex:0 0 264px;background:#16201c;color:#d6e4dc;border-radius:10px;padding:8px 11px 9px;font:12.5px/1.45 "JetBrains Mono",ui-monospace,monospace;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.term .bar{display:flex;gap:5px;margin-bottom:5px}.term .bar i{width:8px;height:8px;border-radius:50%;background:#3b4a44}
+.term .dim{color:#8fa59a}.term .bad{color:#ff8a7a;font-weight:700}.term .no{color:#ffd27a}
+.term .row{white-space:pre}
+.term .row{opacity:0;transform:translateY(3px);transition:opacity .25s,transform .25s}
+.stage.up .term .row{opacity:1;transform:none}
+.spot{position:relative;flex:0 0 96px;height:104px}
+.pip{all:unset;position:absolute;inset:0;cursor:pointer;border-radius:12px}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:-2px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.duck{animation:hover 3.4s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pip:hover .duck{animation-play-state:paused}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.thumb{transform-box:fill-box;transform-origin:bottom center;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+.right{flex:1 1 auto;align-self:stretch;display:flex;align-items:flex-end}
+.bubble{position:relative;max-width:430px;margin-bottom:8px;padding:8px 40px 9px 13px;border-radius:14px;border:2px solid var(--line);background:#fff;box-shadow:0 6px 16px rgba(15,74,60,.12)}
+.bubble[hidden]{display:none}
+.bubble::after{content:"";position:absolute;left:-9px;bottom:22px;width:14px;height:14px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:14px;color:var(--pine)}
+.line{margin:1px 0 0;font-size:14.5px}
+.line code{font:13px "JetBrains Mono",ui-monospace,monospace;background:#eef3ef;padding:0 4px;border-radius:4px}
+.nav{display:flex;align-items:center;gap:8px;margin-top:5px}
+.next{border:2px solid var(--pine);background:var(--pine);color:#fff;font:700 13px "Atkinson Hyperlegible",sans-serif;padding:3px 12px;border-radius:999px;cursor:pointer;min-height:30px}
+.next:focus-visible,.x:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.count{font-size:12.5px;color:#5b6b64}
+.x{position:absolute;top:4px;right:6px;min-width:32px;min-height:32px;border:0;background:none;font:700 18px/1 system-ui;color:#5b6b64;cursor:pointer;border-radius:8px}
+.hint{font-size:13px;color:#5b6b64;margin:0 0 14px 2px}
+@media (max-width:620px){
+  .stage{flex-wrap:wrap}
+  .term{flex:1 1 220px}
+  .right{flex:1 1 100%}
+  .bubble{max-width:none;margin:0 4px 4px}
+  .bubble::after{left:auto;right:60px;top:-9px;bottom:auto;transform:rotate(135deg)}}
+@media (prefers-reduced-motion:reduce){.duck,.lid,.ant,.thumb{animation:none}.term .row{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="term" aria-label="Sample doctest output on Wednesday: every example shows Got nothing, and the summary says 9 tests in 3 items, 0 passed and 9 failed.">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div aria-hidden="true">
+      <div class="row dim">Failed example:</div>
+      <div class="row">    eight_ball(3, 1)</div>
+      <div class="row dim">Expected:</div>
+      <div class="row">    'VERY DOUBTFUL'</div>
+      <div class="row no">Got nothing</div>
+      <div class="row dim">  ...</div>
+      <div class="row">9 tests in 3 items.</div>
+      <div class="row">0 passed and 9 failed.</div>
+      <div class="row bad">***Test Failed*** 9 failures.</div>
+    </div>
+  </div>
+  <div class="spot">
+    <button class="pip" id="pip" aria-label="Pip. Click to hear why every example fails on Wednesday." aria-expanded="false" aria-controls="bubble">
+      <svg viewBox="0 -14 120 120" aria-hidden="true">
+        <g class="duck">
+          <g class="ant"><path d="M57 12 Q55 0 61 -6" fill="none" stroke="#e9b524" stroke-width="3" stroke-linecap="round"/><path d="M54 20 Q49 9 55 5 Q62 2 63 9 Q60 6 57 9 Q55 13 58 19Z" fill="#e9b524"/><path d="M62 -16l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6z" fill="#16614f"/><path d="M62 -12.2l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#7fd1a8"/></g>
+          <path d="M8 104 Q10 72 60 70 Q110 72 112 104Z" fill="#f2c637"/>
+          <circle cx="60" cy="46" r="30" fill="#f9d548"/>
+          <path d="M34 60 Q28 34 50 20 Q36 34 42 64Z" fill="#e9b524" opacity=".55"/>
+          <ellipse cx="74" cy="26" rx="8" ry="4" fill="#fff6c2" opacity=".8" transform="rotate(20 74 26)"/>
+          <ellipse cx="47" cy="42" rx="9" ry="11" fill="#fff"/><ellipse cx="73" cy="42" rx="9" ry="11" fill="#fff"/>
+          <circle cx="49" cy="44" r="5" fill="#10201b"/><circle cx="75" cy="44" r="5" fill="#10201b"/>
+          <circle cx="51" cy="41.5" r="1.7" fill="#fff"/><circle cx="77" cy="41.5" r="1.7" fill="#fff"/>
+          <ellipse class="lid" cx="47" cy="42" rx="9.5" ry="11.5" fill="#f9d548"/><ellipse class="lid" cx="73" cy="42" rx="9.5" ry="11.5" fill="#f9d548"/>
+          <path d="M42 58 Q60 50 78 58 Q80 69 60 71 Q40 69 42 58Z" fill="#f08a24"/>
+          <path d="M44 61 Q60 68 76 61" fill="none" stroke="#c45f12" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="54" cy="56" rx="5" ry="1.8" fill="#ffb366" opacity=".8"/>
+          <ellipse cx="34" cy="58" rx="5.5" ry="3.2" fill="#f28b6b" opacity=".45"/><ellipse cx="86" cy="58" rx="5.5" ry="3.2" fill="#f28b6b" opacity=".45"/>
+        </g>
+        <g class="thumb"><path d="M92 84 Q104 70 100 60 Q108 58 108 68 Q116 70 112 80 Q106 92 94 92Z" fill="#f9d548" stroke="#d9a21a" stroke-width="2"/></g>
+        
+      </svg>
+    </button>
+  </div>
+  <div class="right">
+    <p class="hint" id="hint">&larr; All red on Wednesday? Click Pip.</p>
+    <section class="bubble" id="bubble" hidden aria-live="polite">
+      <div class="who">Pip</div>
+      <p class="line" id="line"></p>
+      <div class="nav"><button class="next" id="next">Next</button><span class="count" id="count"></span></div>
+      <button class="x" id="close" aria-label="Close">&times;</button>
+    </section>
+  </div>
+</div>
+<script>
+{
+const lines=[
+ "Every example says <code>Got nothing</code>? Good. That's exactly what Wednesday looks like.",
+ "Both functions are still just <code>pass</code>, so they give back nothing yet. No example can pass until there's code.",
+ "So leave both <code>pass</code> lines alone and read the count: 9 or more tests means doctest found your examples. The code comes Thursday, in 3b."
+];
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bubble=$('bubble'),pip=$('pip'),close=$('close'),next=$('next'),line=$('line'),count=$('count'),hint=$('hint');
+let i=0;
+function show(){line.innerHTML=lines[i];count.textContent=(i+1)+' of '+lines.length;next.textContent=i<lines.length-1?'Next':'Got it';size()}
+function open(){i=0;show();bubble.hidden=false;hint.hidden=true;pip.setAttribute('aria-expanded','true');next.focus();size()}
+function shut(){bubble.hidden=true;pip.setAttribute('aria-expanded','false');pip.focus();size()}
+pip.addEventListener('click',()=>bubble.hidden?open():shut());
+next.addEventListener('click',()=>{if(i<lines.length-1){i++;show()}else shut()});
+close.addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bubble.hidden)shut()});
+const rows=[...document.querySelectorAll('.term .row')];rows.forEach((r,k)=>r.style.transitionDelay=(k*.18)+'s');
+let up=false;function rise(){if(up)return;up=true;setTimeout(()=>stage.classList.add('up'),200)}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){rise();io.disconnect()}},{threshold:.4});io.observe(stage);setTimeout(rise,4000)}else rise();
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(document.body.getBoundingClientRect().height)}),'*')}catch(e){}}
+new ResizeObserver(size).observe(stage);
+}
+</script>
+</body>
+</html>
