@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Ways to Work With AI: play Coach or Crutch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* The AI Ladder page's Four Ways ladder, as it looks on the page, now with a soft shimmer on hover or focus.
+   Clicking anywhere opens Coach or Crutch in the same tab, as the old link did. */
+:root{color-scheme:light;--ink:#194125;--muted:#4a5a50;--rail:#6f5a45;--focus:#0b6bcb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{font:16px/1.5 "Lato Extended",Lato,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);overflow:hidden}
+p{margin:0}
+.wrap{padding:3px 0 6px}
+a.go{display:block;max-width:600px;color:inherit;text-decoration:none;border-radius:4px;outline:none}
+a.go:focus-visible .ladder{outline:3px solid var(--focus);outline-offset:-3px}
+.ladder{position:relative;overflow:hidden;padding:10px 16px;border-left:7px solid var(--rail);border-right:7px solid var(--rail);
+  transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.note{font-size:.85em;color:var(--muted);text-align:center}
+.top{margin:0 0 8px}.bottom{margin:8px 0 0}
+.rung{border-radius:6px;padding:10px 14px;margin:0 0 14px}
+.rung:last-of-type{margin:0}
+.rung .t{font-size:1.15em;font-weight:700}
+.rung .s{font-size:.85em;font-weight:700}
+.rung .d{margin:4px 0 0}
+.far{background:#fff;color:var(--muted);border:1px dashed #8a9a8f}
+.coach{background:#eef3ef;border:2px solid #1e4d2b}.coach .s{color:#1e4d2b}
+.crutch{background:#fbeeee;border:2px solid #9b2c2c}.crutch .s{color:#8a2424}
+/* the shimmer: a soft band of light that glides across, plus a faint warm glow on the rails */
+.ladder::after{content:"";position:absolute;inset:-20% -60%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,244,200,.0) 44%,rgba(255,244,200,.55) 50%,rgba(255,255,255,.0) 56%,transparent 58%);
+  transform:translateX(-70%);opacity:0}
+a.go:hover .ladder,a.go:focus-visible .ladder{border-color:#8a6c4c;box-shadow:-6px 0 14px -8px rgba(214,163,60,.75),6px 0 14px -8px rgba(214,163,60,.75);transform:translateY(-1px)}
+a.go:hover .ladder::after,a.go:focus-visible .ladder::after{animation:sheen 2.8s ease-in-out .1s infinite}
+@keyframes sheen{0%{transform:translateX(-70%);opacity:0}8%{opacity:1}55%{transform:translateX(70%);opacity:1}62%,100%{transform:translateX(70%);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .ladder{transition:none}
+  a.go:hover .ladder,a.go:focus-visible .ladder{transform:none}
+  a.go:hover .ladder::after,a.go:focus-visible .ladder::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<a class="go" href="https://cs150b800-csu.github.io/canvas-demos/coach-or-crutch/" target="_top" title="Play Coach or Crutch, a climbing game with Pip">
+<div class="ladder">
+  <p class="note top">Top of the ladder</p>
+  <div class="rung far"><p><span class="t">Conductor</span> <span class="s">Rung 4: your career</span></p><p class="d">You direct many AI workers and own the whole result.</p></div>
+  <div class="rung far"><p><span class="t">Collaborator</span> <span class="s">Rung 3: later courses</span></p><p class="d">You hand AI real work under professional rules: specs first, tests first, everything verified, authorship disclosed.</p></div>
+  <div class="rung coach"><p><span class="t">Coach</span> <span class="s">Rung 2: this course</span></p><p class="d">AI explains, questions, quizzes, and argues with you. You do the thinking, faster than you would alone.</p></div>
+  <div class="rung crutch"><p><span class="t">Crutch</span> <span class="s">Rung 1: the one to refuse</span></p><p class="d">AI does your thinking. You hand in its output. The skill the work was meant to build never forms, even though it <em>feels</em> productive.</p></div>
+  <p class="note bottom">Bottom of the ladder</p>
+</div>
+</a>
+</div>
+<script>
+{
+const w=document.getElementById('wrap');
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(w.getBoundingClientRect().height)}),'*')}catch(e){}}
+new ResizeObserver(size).observe(w);
+}
+</script>
+</body>
+</html>
