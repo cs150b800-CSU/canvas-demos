@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip: gate day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Duck Pip peeks out from behind a little wooden gate, hovering over the orange Thu cell of the 1a strip
+   (second of four equal columns, so his centre sits at 37.5% of the width). One bubble, opens to his right. */
+:root{color-scheme:light;--pine:#0f4a3c;--pine2:#16614f;--ink:#18231f;--line:#e2a76b;--focus:#0b6bcb;--x:37.5%}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.stage{position:relative;height:118px}
+.spot{position:absolute;left:calc(var(--x) - 56px);bottom:0;width:112px;height:100px}
+.pip{all:unset;position:absolute;inset:0;cursor:pointer;border-radius:12px}
+.pip:focus-visible{outline:3px solid var(--focus);outline-offset:-2px}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.duck{transform:translateY(46px);transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.stage.up .duck{transform:translateY(0);animation:hover 3.4s ease-in-out 1s infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.wings{opacity:0;transition:opacity .4s .5s}
+.stage.up .wings{opacity:1;animation:hover 3.4s ease-in-out 1s infinite}
+.pip:hover .duck,.pip:hover .wings{animation-play-state:paused}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite 2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.bubble{position:absolute;left:calc(var(--x) + 60px);right:6px;bottom:10px;max-width:440px;padding:8px 13px 9px;border-radius:14px;border:2px solid var(--line);background:#fff;box-shadow:0 6px 16px rgba(179,89,0,.14)}
+.bubble[hidden]{display:none}
+.bubble::after{content:"";position:absolute;left:-9px;bottom:22px;width:14px;height:14px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.who{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:14px;color:var(--pine)}
+.line{margin:1px 0 0;font-size:14.5px}
+.x{position:absolute;top:4px;right:6px;min-width:32px;min-height:32px;border:0;background:none;font:700 18px/1 system-ui;color:#6b5a48;cursor:pointer;border-radius:8px}
+.x:focus-visible{outline:3px solid var(--focus)}
+@media (max-width:600px){
+  .stage.open{height:auto;padding-top:6px}
+  .stage.open .spot{position:relative;left:calc(var(--x) - 56px)}
+  .bubble{position:relative;left:auto;right:auto;bottom:auto;max-width:none;margin:0 6px 6px}
+  .bubble::after{left:calc(var(--x) - 8px);bottom:-9px;transform:rotate(-45deg)}}
+@media (prefers-reduced-motion:reduce){.wings,.stage.up .wings{opacity:1;animation:none;transition:none}.duck,.stage.up .duck{transition:none;transform:none;animation:none}.lid,.ant{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <section class="bubble" id="bubble" hidden aria-live="polite">
+    <div class="who">Pip</div>
+    <p class="line">This week's gate is Thursday, because Monday is the MLK holiday. Starting next week, gates are always on Wednesday at 11:59 PM.</p>
+    <button class="x" id="close" aria-label="Close">×</button>
+  </section>
+  <div class="spot">
+    <button class="pip" id="pip" aria-label="Pip peeking over a little gate. Click for a reminder about gate days." aria-expanded="false" aria-controls="bubble">
+      <svg viewBox="0 -14 120 110" aria-hidden="true">
+        <g class="duck">
+          <g class="ant"><path d="M57 12 Q55 0 61 -6" fill="none" stroke="#e9b524" stroke-width="3" stroke-linecap="round"/><path d="M54 20 Q49 9 55 5 Q62 2 63 9 Q60 6 57 9 Q55 13 58 19Z" fill="#e9b524"/><path d="M62 -16l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6z" fill="#16614f"/><path d="M62 -12.2l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#7fd1a8"/></g>
+          <path d="M8 104 Q10 72 60 70 Q110 72 112 104Z" fill="#f2c637"/>
+          <circle cx="60" cy="46" r="30" fill="#f9d548"/>
+          <path d="M34 60 Q28 34 50 20 Q36 34 42 64Z" fill="#e9b524" opacity=".55"/>
+          <ellipse cx="74" cy="26" rx="8" ry="4" fill="#fff6c2" opacity=".8" transform="rotate(20 74 26)"/>
+          <ellipse cx="47" cy="42" rx="9" ry="11" fill="#fff"/><ellipse cx="73" cy="42" rx="9" ry="11" fill="#fff"/>
+          <circle cx="49" cy="44" r="5" fill="#10201b"/><circle cx="75" cy="44" r="5" fill="#10201b"/>
+          <circle cx="51" cy="41.5" r="1.7" fill="#fff"/><circle cx="77" cy="41.5" r="1.7" fill="#fff"/>
+          <ellipse class="lid" cx="47" cy="42" rx="9.5" ry="11.5" fill="#f9d548"/><ellipse class="lid" cx="73" cy="42" rx="9.5" ry="11.5" fill="#f9d548"/>
+          <path d="M42 58 Q60 50 78 58 Q80 69 60 71 Q40 69 42 58Z" fill="#f08a24"/>
+          <path d="M44 61 Q60 68 76 61" fill="none" stroke="#c45f12" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="54" cy="56" rx="5" ry="1.8" fill="#ffb366" opacity=".8"/>
+          <ellipse cx="34" cy="58" rx="5.5" ry="3.2" fill="#f28b6b" opacity=".45"/><ellipse cx="86" cy="58" rx="5.5" ry="3.2" fill="#f28b6b" opacity=".45"/>
+        </g>
+        <!-- little wooden gate in front of him -->
+        <g>
+          <rect x="4" y="66" width="9" height="30" rx="2" fill="#8a5a2b"/>
+          <rect x="107" y="66" width="9" height="30" rx="2" fill="#8a5a2b"/>
+          <circle cx="8.5" cy="65" r="5" fill="#8a5a2b"/><circle cx="111.5" cy="65" r="5" fill="#8a5a2b"/>
+          <rect x="13" y="74" width="94" height="6" rx="2" fill="#b35900"/>
+          <rect x="13" y="88" width="94" height="6" rx="2" fill="#b35900"/>
+          <g fill="#d9853b" stroke="#a65315" stroke-width="1.4">
+            <path d="M18 96 V76 l5 -6 5 6 V96Z"/><path d="M33 96 V74 l5 -6 5 6 V96Z"/><path d="M48 96 V73 l5 -6 5 6 V96Z"/>
+            <path d="M63 96 V73 l5 -6 5 6 V96Z"/><path d="M78 96 V74 l5 -6 5 6 V96Z"/><path d="M93 96 V76 l5 -6 5 6 V96Z"/>
+          </g>
+          <path d="M16 92 L104 76" stroke="#a65315" stroke-width="4" stroke-linecap="round"/>
+          <rect x="99" y="80" width="6" height="4" rx="1.5" fill="#f2c14e"/>
+        </g>
+        <!-- wings resting on top of the gate -->
+        <g class="wings"><path d="M22 74 Q24 63 37 65 Q44 67 42 74 Q32 79 22 74Z" fill="#f9d548" stroke="#d9a21a" stroke-width="2"/><path d="M98 74 Q96 63 83 65 Q76 67 78 74 Q88 79 98 74Z" fill="#f9d548" stroke="#d9a21a" stroke-width="2"/></g>
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bubble=$('bubble'),pip=$('pip'),close=$('close');
+function open(){bubble.hidden=false;stage.classList.add('open');pip.setAttribute('aria-expanded','true');close.focus();size()}
+function shut(){bubble.hidden=true;stage.classList.remove('open');pip.setAttribute('aria-expanded','false');pip.focus();size()}
+pip.addEventListener('click',()=>bubble.hidden?open():shut());
+close.addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bubble.hidden)shut()});
+let up=false;
+function rise(){if(up)return;up=true;setTimeout(()=>stage.classList.add('up'),250)}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){rise();io.disconnect()}},{threshold:.5});io.observe(stage);setTimeout(rise,5000)}else rise();
+function size(){try{parent.postMessage(JSON.stringify({subject:'lti.frameResize',height:Math.ceil(stage.getBoundingClientRect().height)}),'*')}catch(e){}}
+new ResizeObserver(size).observe(stage);
+}
+</script>
+</body>
+</html>
